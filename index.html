@@ -235,6 +235,7 @@ fieldset { border: 0; }
 .dsec { margin: 26px 0 10px; font-size: 16px; font-weight: 700; }
 .strip { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 6px; margin-top: 10px; }
 .strip img { width: 100%; height: 84px; object-fit: cover; border-radius: 3px; }
+.dirnote { margin-top: 8px; font-size: 14px; }
 .log li { display: grid; grid-template-columns: 64px 1fr; gap: 12px; padding: 5px 0; font-size: 14px; }
 .log time { color: var(--dim); }
 .modal { margin: auto; width: min(600px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); border-radius: 8px; overflow-y: auto; }
@@ -542,7 +543,7 @@ function load() {
 }
 const sync = () => { ({ designers: DESIGNERS, people: PEOPLE, types: TYPES, subtypes: SUBTYPES, reasons: REASONS } = S.lists); };
 const save = () => { if (CLOUD) { push(); return; } try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* то же */ } };
-const UI = { screen: '', cm: '', designer: '', cal: 'month', cd: '', rep: 'sum', help: 'memo', kind: '', kd: '', tq: '', fp: '', quick: '', pick: null, year: '', dates: false, more: false, view: 'board', q: '', fd: '', ft: '', allDone: false, tri: 'all', folder: '', pq: '', open: null, photo: null };
+const UI = { screen: '', cm: '', designer: '', cal: 'month', cd: '', rep: 'sum', help: 'memo', kind: '', kd: '', tq: '', fp: '', quick: '', pick: null, year: '', dates: false, more: false, view: 'board', q: '', fd: '', ft: '', allDone: false, tri: 'all', folder: '', pq: '', allPics: '', open: null, photo: null };
 const byId = (id) => S.tasks.find((t) => t.id === id);
 const isLead = () => S.me === LEAD;
 const isDes = () => DESIGNERS.includes(S.me);
@@ -561,7 +562,11 @@ const queue = (who) => S.tasks.filter((t) => t.designer === who && inAcc(t) && !
 const inReview = () => S.tasks.filter((t) => t.status === 'Согласование').sort((a, b) => (a.resubmitted || a.submitted || '').localeCompare(b.resubmitted || b.submitted || ''));
 const judge = (t) => t.acceptor || (t.author && PEOPLE.includes(t.author) && t.author !== t.designer ? t.author : LEAD);
 const toTriage = () => S.tasks.filter((t) => inAcc(t) && !closed(t) && t.status !== 'Бэклог' && t.status !== 'Согласование' && (!t.designer || !t.priority)).sort((a, b) => (!!a.designer - !!b.designer) || order(a, b));
-const pics = (t) => S.photos.filter((p) => p.task === t.id);
+// папка или файл с Диска из ссылки задачи; фото, привязанное к задаче вручную, важнее папки
+const dirOf = (t) => (/\/folders\/([\w-]{10,})|\/file\/d\/([\w-]{10,})/.exec(t.link || '') || []).slice(1).find(Boolean) || '';
+const sharing = (d) => (d ? S.tasks.filter((t) => dirOf(t) === d) : []);
+const pics = (t) => { const d = dirOf(t); return [...S.photos.filter((p) => p.task === t.id), ...(d ? S.photos.filter((p) => !p.task && p.in?.includes(d)) : [])]; };
+const cover = (t) => { const p = pics(t)[0]; return p && (p.task === t.id || sharing(dirOf(t)).length === 1) ? p : null; }; // общая папка дала бы всем одну и ту же обложку
 const src = (p) => p.data || (CLOUD ? driveSrc(p) : IMG[p.id]);
 
 const dueText = (t) => {
@@ -684,7 +689,7 @@ const SCREENS = {
   photos() {
     const F = [...new Set(S.photos.map((p) => p.folder))];
     if (CLOUD && !S.photos.length) return `<header class="top"><h1>Фото</h1></header>${UI.photoErr ? empty('Папка с фото не открылась', esc(UI.photoErr)) : BOOT.folder ? empty('Фото пока нет', 'Загружаем папку с Диска. Если она пустая, добавьте в неё фото.') : empty('Папка с фото не подключена', 'Откройте таблицу и выберите в меню «CRM», «Подключить папку с фото».')}`;
-    return `<header class="top"><h1>Фото</h1>${CLOUD ? `<a class="btn go" href="https://drive.google.com/drive/folders/${esc(BOOT.folder)}" target="_blank" rel="noopener">Добавить фото на Диск</a>` : '<label class="btn go" style="cursor:pointer">Загрузить фото<input type="file" id="up" accept="image/*" multiple class="vh"></label>'}</header>
+    return `<header class="top"><h1>Фото</h1>${CLOUD ? (BOOT.folder ? `<a class="btn go" href="https://drive.google.com/drive/folders/${esc(BOOT.folder)}" target="_blank" rel="noopener">Добавить фото на Диск</a>` : '') : '<label class="btn go" style="cursor:pointer">Загрузить фото<input type="file" id="up" accept="image/*" multiple class="vh"></label>'}</header>${CLOUD && UI.photoErr ? `<p class="hint">Общая папка с фото не открылась: ${esc(UI.photoErr)}</p>` : ''}
       <div class="filters"><input type="search" data-q="pq" placeholder="Название, тег или код задачи" aria-label="Поиск фото" value="${esc(UI.pq)}"></div>
       <div class="tags" style="margin-bottom:20px" role="group" aria-label="Папка"><button class="tag" data-act="folder" data-v="" aria-pressed="${!UI.folder}">Все ${S.photos.length}</button>${F.map((f) => `<button class="tag" data-act="folder" data-v="${esc(f)}" aria-pressed="${UI.folder === f}">${esc(f)} ${S.photos.filter((p) => p.folder === f).length}</button>`).join('')}</div><div id="body">${photosBody()}</div>`;
   },
@@ -705,7 +710,7 @@ function tasksBody() {
     return `<section class="colm" data-col="${esc(ss[0])}" aria-label="${name}"><header>${pie(ss[0])}${name}<span>${n}</span></header><div>${c.map(card).join('')}${n > c.length ? `<button class="more" data-act="alldone">Показать ещё ${n - c.length}</button>` : ''}</div></section>`;
   }).join('')}</div><button class="bnav r" data-act="bscroll" data-v="1" aria-label="Столбцы правее" hidden>${ico('<path d="M8 4l6 6-6 6"/>')}</button></div>`;
 }
-const card = (t) => { const p = !closed(t) && pics(t)[0]; return `<article class="card" draggable="true" data-card="${esc(t.id)}">${p ? `<img src="${src(p)}" alt="" loading="lazy" draggable="false">` : ''}${title(t)}<footer>${bars(t.priority)}<span>${esc(first(t.designer) || 'Не назначен')}</span>${closed(t) ? `<span>${t.accepted ? 'принято ' + dm(t.accepted) : ''}</span>` : due(t)}</footer></article>`; };
+const card = (t) => { const p = !closed(t) && cover(t); return `<article class="card" draggable="true" data-card="${esc(t.id)}">${p ? `<img src="${src(p)}" alt="" loading="lazy" draggable="false">` : ''}${title(t)}<footer>${bars(t.priority)}<span>${esc(first(t.designer) || 'Не назначен')}</span>${closed(t) ? `<span>${t.accepted ? 'принято ' + dm(t.accepted) : ''}</span>` : due(t)}</footer></article>`; };
 function photosBody() {
   const q = UI.pq.trim().toLowerCase();
   const L = S.photos.filter((p) => (!UI.folder || p.folder === UI.folder) && (!q || [p.title, p.file, p.task, p.folder, ...p.tags].join(' ').toLowerCase().includes(q)));
@@ -891,19 +896,21 @@ function drawer() {
     ${t.role === 'Проект' ? `<h3 class="dsec">Этапы${s.length ? `, готово ${s.filter((x) => x.status === 'Сделано').length} из ${s.length}` : ''}</h3><ol class="stages">${s.map((x) => `<li>${pie(x.status)}${title(x)}<span>${esc(x.status)}</span></li>`).join('')}</ol><form class="addstage" data-form="stage" data-id="${esc(t.id)}"><input name="title" placeholder="Название этапа" aria-label="Новый этап" autocomplete="off"><button class="btn sm">Добавить этап</button></form>` : ''}
     ${datesBox(t)}<h3 class="dsec">Файлы</h3><label class="f"><span>Папка на Диске</span><input type="url" data-set="link" data-id="${esc(t.id)}" value="${esc(t.link)}" placeholder="https://drive.google.com/…"></label>
     ${url(t.link) ? `<p style="margin-top:8px"><a class="link" href="${esc(t.link)}" target="_blank" rel="noopener">Открыть папку на Диске</a></p>` : ''}
-    ${P.length ? `<div class="strip">${P.map((p) => `<button data-act="photo" data-id="${p.id}"><img src="${src(p)}" alt="${esc(p.title)}"></button>`).join('')}</div>` : ''}
+    ${P.length ? `<div class="strip">${(UI.allPics === t.id ? P : P.slice(0, 12)).map((p) => `<button data-act="photo" data-id="${p.id}"><img src="${src(p)}" alt="${esc(p.title)}"></button>`).join('')}</div>${P.length > 12 && UI.allPics !== t.id ? `<button class="more" data-act="allpics" data-id="${esc(t.id)}">Показать ещё ${P.length - 12}</button>` : ''}` : ''}${CLOUD ? dirNote(t, P) : ''}
     <h3 class="dsec">Бриф</h3><textarea data-set="brief" data-id="${esc(t.id)}" aria-label="Бриф" rows="${Math.min(14, Math.max(3, Math.ceil(t.brief.length / 62)))}" placeholder="Размеры, тексты, где будет использоваться">${esc(t.brief)}</textarea>
     <h3 class="dsec">Как поймём, что готово</h3><textarea data-set="criterion" data-id="${esc(t.id)}" aria-label="Критерий приёмки" rows="2" style="min-height:62px" placeholder="Например, 3 размера баннера и исходник в Figma">${esc(t.criterion)}</textarea>
     <h3 class="dsec">История${t.rounds ? `, правок: ${t.rounds}` : ''}</h3><ul class="log">${hist.map(([dd, x]) => `<li><time>${dm(dd)}</time><span>${esc(x)}</span></li>`).join('')}${t.log.map((l) => `<li><time>${dm(l.d)}</time><span>${esc(l.text)} <span class="dim">(${esc(first(l.who))})</span></span></li>`).join('')}</ul>${closed(t) ? '' : `<button class="more" data-act="move" data-id="${esc(t.id)}" data-to="Отменено">Отменить задачу</button>`}</div>`;
   if (!d.open) d.showModal(); d.scrollTop = y;
+  if (CLOUD) peek(t);
 }
 
 /* ---------- просмотр фото ---------- */
+const inDirs = (p) => { const T = p.task ? [] : S.tasks.filter((t) => dirOf(t) && p.in?.includes(dirOf(t))); return T.length ? `<small>${T.length === 1 ? `Лежит в папке задачи ${esc(T[0].id)}` : `Лежит в общей папке: ${T.length} ${plural(T.length, 'задача', 'задачи', 'задач')}. Выберите одну, и фото останется только у неё`}</small>` : ''; };
 function lightbox() {
   const p = S.photos.find((x) => x.id === UI.photo), d = $('#light'); if (!p) return;
   d.innerHTML = `<button class="x" data-act="closelight" aria-label="Закрыть">${X}</button><div class="lgrid"><div class="lpic"><img src="${src(p)}" width="${p.w}" height="${p.h}" alt="${esc(p.title)}"></div><div class="linfo"><h2>${esc(p.title)}</h2><p class="dim">${esc(p.file)}<br>${esc([p.full, dm(p.date)].filter(Boolean).join(', '))}<br>Папка: ${esc(p.folder)}</p>
     <div class="f"><span>Теги, нажмите, чтобы убрать</span><div class="tags">${p.tags.map((t) => `<button class="tag" data-act="untag" data-v="${esc(t)}" aria-label="Убрать тег ${esc(t)}">${esc(t)}</button>`).join('')}</div><form data-form="tag" style="display:flex;gap:8px"><input name="tag" placeholder="Новый тег" aria-label="Новый тег" autocomplete="off"><button class="btn sm">Добавить</button></form></div>
-    <label class="f"><span>Задача</span><select id="ptask">${opts([...S.tasks].sort((a, b) => closed(a) - closed(b)).map((t) => [t.id, `${t.title} (${t.id})`]), p.task, 'Не привязано')}</select></label>
+    <label class="f"><span>Задача</span><select id="ptask">${opts([...S.tasks].sort((a, b) => closed(a) - closed(b)).map((t) => [t.id, `${t.title} (${t.id})`]), p.task, 'Не привязано')}</select>${inDirs(p)}</label>
     <div class="fend">${p.task && byId(p.task) ? `<button class="btn go sm" data-act="fromphoto" data-id="${esc(p.task)}">Открыть задачу</button>` : ''}${CLOUD ? `<a class="btn sm" href="https://drive.google.com/file/d/${esc(p.id)}/view" target="_blank" rel="noopener">Открыть на Диске</a>` : `<a class="btn sm" download="${esc(p.title)}.jpg" href="${src(p)}">Скачать</a>`}</div></div></div>`;
   if (!d.open) d.showModal();
   // крупная версия с Диска, если браузер её отдаст; иначе остаётся превью
@@ -940,6 +947,7 @@ const ACT = {
   folder: (e) => { UI.folder = e.dataset.v; render(); },
   photo: (e) => { UI.photo = e.dataset.id; lightbox(); },
   fromphoto: (e) => ACT.open(e),
+  allpics: (e) => { UI.allPics = e.dataset.id; drawer(); },
   untag: (e) => { const p = S.photos.find((x) => x.id === UI.photo); commit(() => { p.tags = p.tags.filter((t) => t !== e.dataset.v); }, 'Тег убран'); lightbox(); },
   close: () => $('#modal').close(), closedrawer: () => { UI.open = null; $('#drawer').close(); }, closelight: () => $('#light').close(),
   undo: () => { if (!undoSnap) return; S = JSON.parse(undoSnap); undoSnap = null; save(); render(); if ($('#light').open) lightbox(); toast('Отменено'); },
@@ -1371,7 +1379,7 @@ async function push() {
   req = null; for (const s of [sent, S, U?.before, U?.after]) if (s) rename(s, r.ids);
   if (r.ids[UI.open]) UI.open = r.ids[UI.open];
   if (UI.pick) UI.pick.ids = UI.pick.ids.map((i) => r.ids[i] || i);
-  rebase(sent, r.core); status('Сохранено');
+  rebase(sent, r.core); status('Сохранено'); if (byId(UI.open)) peek(byId(UI.open));
   if (r.errors.length) toast([...new Set(r.errors.map((e) => (e.id ? `${e.id}: ` : '') + e.msg))].slice(0, 2).join(' '));
   push();
 }
@@ -1393,10 +1401,39 @@ async function getThumbs() {
   const run = async () => { for (let p; (p = packs.shift());) { try { const r = await rpc('thumbs', p); for (const [id, v] of Object.entries(r)) { IMG[id] = v; if (v) document.querySelectorAll(`img[src="${HOLD}${CSS.escape(id)}"]`).forEach((e) => { e.src = v; }); } } catch { /* превью не критично */ } } };
   await Promise.all([run(), run(), run()]);
 }
+// ready: '' ещё грузим, 'ok' список есть, 'old' в таблице прежний код без папок задач
+let ready = '', BAD = []; const peeked = {}, listed = {};
 async function loadPhotos() {
-  if (!BOOT.folder) return;
-  try { FILES = await rpc('photos'); } catch (e) { UI.photoErr = errText(e); softRender(); return; }
-  const list = metaOf(FILES, META); S.photos = list; M.photos = coreOf({ ...S, photos: list }).photos; softRender();
+  if (!BOOT.folder && !S.tasks.some(dirOf)) { ready = 'ok'; return; }
+  let r;
+  try {
+    try { r = await rpc('pics', ''); ready = 'ok'; } catch (e) { if (!/Неизвестный запрос/.test(errText(e))) throw e; r = { files: BOOT.folder ? await rpc('photos') : [] }; ready = 'old'; }
+  } catch (e) { UI.photoErr = errText(e); ready = 'fail'; softRender(); return; }
+  UI.photoErr = r.error || ''; BAD = r.bad || []; S.tasks.forEach((t) => { const d = dirOf(t); if (d) { peeked[d] = Date.now(); listed[d] = true; } }); setFiles(r.files);
+}
+// новый список файлов; правки фото, которые ещё не ушли в таблицу, остаются
+function setFiles(files) {
+  const photos = diff(M, coreOf(S)).photos; FILES = files; S.photos = metaOf(FILES, META); M.photos = coreOf(S).photos;
+  patch(S, { tasks: [], log: [], lists: [], plan: [], photos }); softRender();
+}
+// открыли карточку: папка могла пополниться, перечитываем только её и не чаще раза в две минуты
+async function peek(t) {
+  const d = dirOf(t); if (!d || ready !== 'ok' || Date.now() - (peeked[d] || 0) < 12e4) return;
+  if (dirOf(M.tasks.find((x) => x.id === t.id) || {}) !== d) return; // новая ссылка ещё не дошла до таблицы
+  peeked[d] = Date.now(); let r; try { r = await rpc('pics', d); } catch { peeked[d] = 0; return; }
+  const first = !listed[d]; listed[d] = true;
+  const had = JSON.stringify([FILES, BAD]), fresh = new Map(r.files.map((p) => [p.id, p])); BAD = [...BAD.filter((x) => x !== d), ...r.bad];
+  const rest = FILES.map((p) => ({ ...p, in: (p.in || []).filter((x) => x !== d) })).filter((p) => p.base || p.in.length || fresh.has(p.id));
+  rest.forEach((p) => { if (fresh.has(p.id)) { p.in.push(d); fresh.delete(p.id); } });
+  const files = [...fresh.values(), ...rest]; if (JSON.stringify([files, BAD]) !== had) setFiles(files); else if (first) softRender();
+}
+function dirNote(t, P) {
+  const d = dirOf(t), n = sharing(d).length, say = (x) => `<p class="dim dirnote">${x}</p>`; if (!d) return '';
+  if (BAD.includes(d)) return say('Фото отсюда не видно: у того, кто развернул CRM, нет доступа к этой папке.');
+  if (ready === 'old') return say('Фото из папки появятся, когда в таблице обновят Код.gs.');
+  if (ready === 'fail') return say(`Фото не загрузились: ${esc(UI.photoErr)}`);
+  if (!P.length) return say(listed[d] ? 'Картинок в папке нет.' : 'Загружаем фото из папки.');
+  return n > 1 ? say(`Папка общая, на неё ссылаются ${n} ${plural(n, 'задача', 'задачи', 'задач')}. Чтобы оставить фото только у одной, откройте его и выберите задачу.`) : '';
 }
 
 if (CLOUD) {
