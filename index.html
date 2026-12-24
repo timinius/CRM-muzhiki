@@ -709,8 +709,10 @@ const SCREENS = {
 
   photos() {
     const F = [...new Set(S.photos.map((p) => p.folder))];
-    if (CLOUD && !S.photos.length) return `<header class="top"><h1>Фото</h1></header>${UI.photoErr ? empty('Папка с фото не открылась', esc(UI.photoErr)) : BOOT.folder ? empty('Фото пока нет', 'Загружаем папку с Диска. Если она пустая, добавьте в неё фото.') : empty('Папка с фото не подключена', 'Откройте таблицу и выберите в меню «CRM», «Подключить папку на Диске».')}`;
-    return `<header class="top"><h1>Фото</h1>${CLOUD ? (BOOT.folder ? `<a class="btn go" href="https://drive.google.com/drive/folders/${esc(BOOT.folder)}" target="_blank" rel="noopener">Добавить фото на Диск</a>` : '') : '<label class="btn go" style="cursor:pointer">Загрузить фото<input type="file" id="up" accept="image/*" multiple class="vh"></label>'}</header>${CLOUD && UI.photoErr ? `<p class="hint">Общая папка с фото не открылась: ${esc(UI.photoErr)}</p>` : ''}
+    const head = `<header class="top"><h1>Фото</h1>${CLOUD ? (BOOT.folder ? `<a class="btn go" href="https://drive.google.com/drive/folders/${esc(BOOT.folder)}" target="_blank" rel="noopener">Открыть папку на Диске</a>` : '') : '<label class="btn go" style="cursor:pointer">Загрузить фото<input type="file" id="up" accept="image/*" multiple class="vh"></label>'}</header>`;
+    if (CLOUD && !S.photos.length) return head + empty(...shelfNote());
+    const base = !CLOUD || S.photos.some((p) => p.base), note = base ? (CLOUD && CUT ? ['Показаны не все фото', 'Папка большая, CRM прочитала только часть. Остальное смотрите на Диске.'] : null) : BOOT.folder ? shelfNote() : null;
+    return `${head}${note ? `<p class="hint">${note[0]}. ${note[1]}</p>` : ''}
       <div class="filters"><input type="search" data-q="pq" placeholder="Название, тег или код задачи" aria-label="Поиск фото" value="${esc(UI.pq)}"></div>
       <div class="tags" style="margin-bottom:20px" role="group" aria-label="Папка"><button class="tag" data-act="folder" data-v="" aria-pressed="${!UI.folder}">Все ${S.photos.length}</button>${F.map((f) => `<button class="tag" data-act="folder" data-v="${esc(f)}" aria-pressed="${UI.folder === f}">${esc(f)} ${S.photos.filter((p) => p.folder === f).length}</button>`).join('')}</div><div id="body">${photosBody()}</div>`;
   },
@@ -1478,15 +1480,32 @@ async function getThumbs() {
   const run = async () => { for (let p; (p = packs.shift());) { try { const r = await rpc('thumbs', p); let none = false; for (const [id, v] of Object.entries(r)) { IMG[id] = v; if (!v) { none = true; setTimeout(() => { delete IMG[id]; }, 18e4); } if (v) document.querySelectorAll(`img[src="${HOLD}${CSS.escape(id)}"]`).forEach((e) => { e.src = v; }); } if (none && UI.open) softRender(); } catch { /* превью не критично */ } } };
   await Promise.all([run(), run(), run()]);
 }
-// ready: '' ещё грузим, 'ok' список есть, 'old' в таблице прежний код без папок задач
-let ready = '', BAD = [], DOCS = [], MORE = []; const peeked = {}, listed = {};
+// ready: папки задач. '' ещё грузим, 'ok' список есть, 'old' в таблице прежний код без папок задач. shelf: то же про общую папку
+let ready = '', shelf = '', ABOUT = null, CUT = false, dirErr = '', BAD = [], DOCS = [], MORE = []; const peeked = {}, listed = {};
+const mix = (a, b) => { const m = new Map(a.map((p) => [p.id, { ...p, in: [...(p.in || [])] }])); b.forEach((p) => { const x = m.get(p.id); if (!x) { m.set(p.id, p); return; } if (p.base) x.base = true; (p.in || []).forEach((d) => { if (!x.in.includes(d)) x.in.push(d); }); }); return [...m.values()]; };
 async function loadPhotos() {
-  if (!BOOT.folder && !S.tasks.some(dirOf)) { ready = 'ok'; return; }
-  let r;
-  try {
-    try { r = await rpc('pics', ''); ready = 'ok'; } catch (e) { if (!/Неизвестный запрос/.test(errText(e))) throw e; r = { files: BOOT.folder ? await rpc('photos') : [] }; ready = 'old'; }
-  } catch (e) { UI.photoErr = errText(e); ready = 'fail'; softRender(); return; }
-  UI.photoErr = r.error || ''; BAD = r.bad || []; MORE = r.more || []; const keep = (now, was) => [...was.filter((p) => young(p) && !now.some((x) => x.id === p.id)), ...now]; DOCS = keep(r.docs || [], DOCS); S.tasks.forEach((t) => { const d = dirOf(t); if (d) { peeked[d] = Date.now(); listed[d] = true; } }); setFiles(keep(r.files, FILES));
+  const some = S.tasks.some(dirOf); if (!BOOT.folder) shelf = 'ok'; if (!some) ready = 'ok';
+  const gotBase = (r) => { UI.photoErr = r.error || ''; shelf = r.error ? 'fail' : 'ok'; ABOUT = r.base || null; CUT = !!r.late; };
+  const gotDirs = (r) => { const skip = r.skip || []; BAD = r.bad || []; MORE = r.more || []; DOCS = mix(r.docs || [], DOCS); S.tasks.forEach((t) => { const d = dirOf(t); if (d && !skip.includes(d)) { peeked[d] = Date.now(); listed[d] = true; } }); };
+  // прежний код таблицы не умеет отдавать по частям: берём всё одним запросом
+  let all = null; const old = () => all || (all = (async () => {
+    let r, was = 'ok'; try { r = await rpc('pics', ''); } catch (e) { if (!/Неизвестный запрос/.test(errText(e))) throw e; r = { files: BOOT.folder ? await rpc('photos') : [] }; was = 'old'; }
+    gotBase(r); ready = was; gotDirs(r); setFiles(mix(r.files, FILES));
+  })());
+  const part = async (name, got, fail) => { try { let r; try { r = await rpc('pics', name); } catch (e) { if (!/Неизвестный запрос|нет задачи с этой папкой/.test(errText(e))) throw e; await old(); return; } got(r); } catch (e) { fail(errText(e)); softRender(); } };
+  await Promise.all([
+    BOOT.folder && part('base', (r) => { gotBase(r); setFiles(mix(FILES, r.files)); }, (e) => { UI.photoErr = e; shelf = 'fail'; }),
+    some && part('tasks', (r) => { ready = 'ok'; gotDirs(r); setFiles(mix(r.files, FILES)); if (byId(UI.open)) peek(byId(UI.open)); }, (e) => { dirErr = e; ready = 'fail'; })]);
+}
+// раздел «Фото»: что происходит с общей папкой прямо сейчас
+function shelfNote() {
+  const again = 'Другую папку можно выбрать в таблице: меню «CRM», «Подключить папку на Диске».', A = ABOUT, name = A ? `Папка «${esc(A.name)}»` : 'Подключённая папка';
+  if (!BOOT.folder) return ['Папка с фото не подключена', 'Откройте таблицу и выберите в меню «CRM», «Подключить папку на Диске».'];
+  if (!shelf) return ['Читаем папку на Диске', 'Фото появятся здесь сами. Если в папке много файлов, это займёт до пары минут.'];
+  if (shelf === 'fail') return ['Папка с фото не открылась', esc(UI.photoErr)];
+  if (CUT && !S.photos.some((p) => p.base)) return ['До фото не дошли', `${name} слишком большая: за две минуты CRM просмотрела ${A ? A.files + ' ' + plural(A.files, 'файл', 'файла', 'файлов') : 'не всё'}, картинок среди них не было. Подключите папку, где лежат сами фото. ${again}`];
+  if (A && (A.files || A.dirs)) return ['В папке нет картинок', `${name} открылась. Внутри ${[A.files && A.files + ' ' + plural(A.files, 'файл', 'файла', 'файлов'), A.dirs && A.dirs + ' ' + plural(A.dirs, 'папка', 'папки', 'папок')].filter(Boolean).join(' и ')}, но картинок CRM не нашла. ${again}`];
+  return [A ? 'Папка пустая' : 'Фото не нашлись', `${name} открылась, но ${A ? 'в ней ничего нет' : 'картинок в ней нет'}. Добавьте в неё фото. ${again}`];
 }
 // новый список файлов; правки фото, которые ещё не ушли в таблицу, остаются
 function setFiles(files) {
@@ -1516,7 +1535,7 @@ function dirNote(t, P) {
   const d = dirOf(t), n = sharing(d).length, say = (x) => `<p class="dim dirnote">${x}</p>`; if (!d) return '';
   if (BAD.includes(d)) return say('Фото отсюда не видно: у того, кто развернул CRM, нет доступа к этой папке.');
   if (ready === 'old') return say('Фото из папки появятся, когда в таблице обновят Код.gs.');
-  if (ready === 'fail') return say(`Фото не загрузились: ${esc(UI.photoErr)}`);
+  if (ready === 'fail') return say(`Фото не загрузились: ${esc(dirErr || UI.photoErr)}`);
   if (!P.length) return listed[d] ? (docsOf(t).length || UP.some((u) => u.t === t) ? '' : say('В папке пока пусто.')) : say('Загружаем фото из папки.');
   if (MORE.includes(d)) return say('В папке много файлов, здесь только последние. Остальные на Диске.');
   return n > 1 ? say(`Папка общая, на неё ссылаются ${n} ${plural(n, 'задача', 'задачи', 'задач')}. Чтобы оставить фото только у одной, откройте его и выберите задачу.`) : '';
