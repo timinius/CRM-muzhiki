@@ -236,6 +236,12 @@ fieldset { border: 0; }
 .strip { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 6px; margin-top: 10px; }
 .strip img { width: 100%; height: 84px; object-fit: cover; border-radius: 3px; }
 .dirnote { margin-top: 8px; font-size: 14px; }
+.dsec.up { margin-top: 0; }
+.tz { margin-bottom: 24px; }
+.tznote { margin: -4px 0 8px; font-size: 14px; }
+.quote { white-space: pre-line; overflow-wrap: anywhere; border-left: 3px solid var(--line2); padding: 2px 0 2px 12px; }
+.drawer .quote { margin-bottom: 24px; }
+.log span { white-space: pre-line; overflow-wrap: anywhere; }
 .nopic { display: grid; place-items: center; height: 84px; padding: 6px; background: var(--panel2); border-radius: 3px; font-size: 12px; line-height: 1.25; text-align: center; overflow: hidden; overflow-wrap: anywhere; }
 .filebar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
 .drawer .filebar { margin: 12px 0 16px; }
@@ -245,7 +251,7 @@ fieldset { border: 0; }
 .uplist small { font-size: 13px; color: var(--dim); }
 .uplist .alert { flex-basis: 100%; color: var(--alert); }
 .dropping { outline: 2px dashed var(--text); outline-offset: -8px; }
-@media (hover: none) { .filebar > .dim { display: none; } }
+@media (hover: none) { .filebar > .dim, .folderbtn { display: none; } }
 .log li { display: grid; grid-template-columns: 64px 1fr; gap: 12px; padding: 5px 0; font-size: 14px; }
 .log time { color: var(--dim); }
 .modal { margin: auto; width: min(600px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); border-radius: 8px; overflow-y: auto; }
@@ -381,7 +387,7 @@ i.over { background: var(--alert); }
   .decide { --cols: minmax(0, 1fr) minmax(0, 1fr); }
   .decide .t { grid-column: 1 / -1; }
   .decide .rowhead { display: none; }
-  .list { --cols: minmax(0, 1fr) 130px 120px !important; }
+  .list { --cols: minmax(0, 1fr) 140px 186px !important; }
   .list .opt { display: none; }
 }
 @media (max-width: 760px) {
@@ -515,6 +521,11 @@ const MON = ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл
 const dm = (s) => { if (!s) return ''; const [y, m, d] = s.split('-'); return `${+d} ${MON[m - 1]}${y === today().slice(0, 4) ? '' : ' ' + y}`; };
 const first = (n) => (n === LEAD ? 'Хана' : (n || '').split(' ')[0]);
 const url = (u) => (/^https:\/\//.test(u || '') ? u : '');
+const isFigma = (u) => /^https:\/\/([\w-]+\.)?figma\.com\//i.test(u || '');
+const figmaOf = (t) => t.figma || (isFigma(t.link) ? t.link : '');
+// ссылку на Figma часто вставляют в поле папки: кладём её на место
+const sortLinks = (v, had = '') => (isFigma(v.link) && !v.figma && hasFigma() ? { ...v, figma: v.link, link: had } : v);
+const hasFigma = () => !CLOUD || FIG;
 const opts = (list, val, empty) => (empty != null ? `<option value="">${esc(empty)}</option>` : '') + list.map((o) => { const [v, l] = Array.isArray(o) ? o : [o, o]; return `<option value="${esc(v)}"${v === val ? ' selected' : ''}>${esc(l)}</option>`; }).join('');
 
 /* ---------- состояние ---------- */
@@ -669,8 +680,8 @@ const SCREENS = {
   review() {
     const all = inReview(), mine = all.filter((t) => judge(t) === S.me), other = all.filter((t) => judge(t) !== S.me);
     const asked = S.tasks.filter((t) => t.author === S.me && !closed(t) && t.status !== 'Согласование').sort(order);
-    const card = (t) => { const p = pics(t).slice(0, 4), s = t.resubmitted || t.submitted, w = s ? days(s, today()) : null; return `<article class="rv">${p.length ? `<div class="pics">${p.map((x) => `<button data-act="photo" data-id="${x.id}"><img src="${src(x)}" alt="${esc(x.title)}" loading="lazy"></button>`).join('')}</div>` : `<div class="pics none">${CLOUD && docsOf(t).length ? `Файлов без превью: ${docsOf(t).length}` : 'Макеты к задаче не приложены'}</div>`}
-      <div class="body"><h3>${title(t)}</h3><p class="dim">Дизайнер: ${esc(first(t.designer) || 'не указан')}. ${w == null ? '' : w === 0 ? 'Сдано сегодня.' : `Ждёт ${nd(w)}.`}</p>${late(t) ? `<p class="alert">Срок: ${dueText(t)}</p>` : ''}${!t.acceptor ? `` : ''}
+    const card = (t) => { const p = pics(t).slice(0, 4), s = t.resubmitted || t.submitted, w = s ? days(s, today()) : null; return `<article class="rv">${p.length ? `<div class="pics">${p.map((x) => `<button data-act="photo" data-id="${x.id}"><img src="${src(x)}" alt="${esc(x.title)}" loading="lazy"></button>`).join('')}</div>` : `<div class="pics none">${CLOUD && docsOf(t).length ? `Файлов без превью: ${docsOf(t).length}` : figmaOf(t) ? 'Макет в Figma' : 'Макеты к задаче не приложены'}</div>`}
+      <div class="body"><h3>${title(t)}</h3><p class="dim">Дизайнер: ${esc(first(t.designer) || 'не указан')}. ${w == null ? '' : w === 0 ? 'Сдано сегодня.' : `Ждёт ${nd(w)}.`}</p>${late(t) ? `<p class="alert">Срок: ${dueText(t)}</p>` : ''}${noteOf(t) ? `<p class="quote">${esc(noteOf(t))}</p>` : ''}${url(figmaOf(t)) ? `<p><a class="link" href="${esc(figmaOf(t))}" target="_blank" rel="noopener">Открыть в Figma</a></p>` : ''}
       <div class="acts"><button class="btn go sm" data-act="move" data-id="${esc(t.id)}" data-to="Сделано">Принять</button><button class="btn sm" data-act="move" data-id="${esc(t.id)}" data-to="Переделка">Вернуть на правки</button></div></div></article>`; };
     const lost = mine.filter((t) => !t.acceptor).length;
     return top_('Приёмка') + (lost ? `<p class="dim" style="margin-bottom:18px;max-width:70ch">У ${lost} ${plural(lost, 'задачи', 'задач', 'задач')} не указан принимающий, поэтому они пришли ${isLead() ? 'вам' : 'автору заявки, то есть вам'}. Сменить можно в карточке.</p>` : '') + (mine.length ? `<div class="review">${mine.map(card).join('')}</div>` : empty('Принимать пока нечего', 'Когда дизайнер сдаст работу, она появится здесь с макетами.'))
@@ -705,7 +716,7 @@ const SCREENS = {
   },
 };
 
-const table = (list, judgeCol) => `<div class="list" style="--cols:minmax(0,1fr) 150px 170px 160px"><div class="rowhead"><span>Задача</span><span class="opt">${judgeCol ? 'Кто решает' : 'Дизайнер'}</span><span>Статус</span><span class="opt2">Срок</span></div><div class="rows">${list.map((t) => `<div class="row"><div class="t">${title(t)}<small>${esc([t.id, t.type].filter(Boolean).join(', '))}</small></div><span class="opt">${esc(judgeCol ? first(judge(t)) : first(t.designer) || 'Не назначен')}</span>${st(t.status)}<span class="st">${bars(t.priority)}${due(t)}</span></div>`).join('')}</div></div>`;
+const table = (list, judgeCol) => `<div class="list" style="--cols:minmax(0,1fr) 150px 170px 186px"><div class="rowhead"><span>Задача</span><span class="opt">${judgeCol ? 'Кто решает' : 'Дизайнер'}</span><span>Статус</span><span class="opt2">Срок</span></div><div class="rows">${list.map((t) => `<div class="row"><div class="t">${title(t)}<small>${esc([t.id, t.type].filter(Boolean).join(', '))}</small></div><span class="opt">${esc(judgeCol ? first(judge(t)) : first(t.designer) || 'Не назначен')}</span>${st(t.status)}<span class="st">${bars(t.priority)}${due(t)}</span></div>`).join('')}</div></div>`;
 
 const QUICK = { hot: ['Срочные', (t) => !closed(t) && t.priority === 'Срочно'], late: ['Просроченные', (t) => late(t)], none: ['Без срока', (t) => !closed(t) && !t.deadline], mine: ['На согласовании', (t) => t.status === 'Согласование'], idea: ['Бэклог', (t) => t.status === 'Бэклог'] };
 const filtered = () => { const q = UI.q.trim().toLowerCase(); return S.tasks.filter((t) => (!q || (t.title + ' ' + t.id).toLowerCase().includes(q)) && (!UI.fd || (UI.fd === '-' ? !t.designer : t.designer === UI.fd)) && (!UI.ft || t.type === UI.ft) && (!UI.fp || (UI.fp === '-' ? !t.priority : t.priority === UI.fp)) && (!UI.quick || QUICK[UI.quick][1](t)) && (!UI.pick || UI.pick.ids.includes(t.id))); };
@@ -786,7 +797,7 @@ function commit(fn, msg) { if (CLOUD) { const before = coreOf(S); fn(); U = { be
 const log = (t, text) => t.log.push({ d: today(), who: S.real || S.me, text });
 
 function setField(t, k, v) {
-  const L = { designer: 'Дизайнер', priority: 'Приоритет', deadline: 'Срок', acceptor: 'Принимает', planMonth: 'Месяц плана', mockupsPlan: 'Макеты, план', mockups: 'Макеты, факт', rounds: 'Раунды правок', report: 'В отчёте', created: 'Дата постановки', assigned: 'Назначение', started: 'Старт', submitted: 'Первая сдача', resubmitted: 'Сдача после правок', accepted: 'Дата приёмки', origDeadline: 'Исходный срок', type: 'Тип', subtype: 'Подтип', role: 'Роль', project: 'Проект', size: 'Сложность', title: 'Название', link: 'Папка на Диске' };
+  const L = { designer: 'Дизайнер', priority: 'Приоритет', deadline: 'Срок', acceptor: 'Принимает', planMonth: 'Месяц плана', mockupsPlan: 'Макеты, план', mockups: 'Макеты, факт', rounds: 'Раунды правок', report: 'В отчёте', created: 'Дата постановки', assigned: 'Назначение', started: 'Старт', submitted: 'Первая сдача', resubmitted: 'Сдача после правок', accepted: 'Дата приёмки', origDeadline: 'Исходный срок', type: 'Тип', subtype: 'Подтип', role: 'Роль', project: 'Проект', size: 'Сложность', title: 'Название', link: 'Папка на Диске', figma: 'Ссылка на Figma' };
   if (NUMS.includes(k)) { if (v !== '' && !/^\d+$/.test(v)) { render(); return toast('Нужно целое число от 0'); } v = v === '' ? null : +v; if (t[k] === v) return; }
   else if ((t[k] || '') === v) return;
   if (k === 'deadline' && t.deadline) return reschedule(t, v);
@@ -796,14 +807,20 @@ function setField(t, k, v) {
     if (k === 'project' && v) t.role = 'Подзадача';
     if (k === 'designer') t.assigned = v ? today() : '';
     const shown = /^\d{4}-\d\d-\d\d$/.test(v) ? dm(v) : k === 'planMonth' && v ? mName(v) : k === 'project' ? byId(v)?.title : v;
-    if (L[k]) log(t, `${L[k]}: ${shown || 'не указано'}`); else log(t, k === 'brief' ? 'Изменён бриф' : 'Изменён критерий приёмки');
+    if (L[k]) log(t, `${L[k]}: ${shown || 'не указано'}`); else log(t, k === 'brief' ? 'Изменено ТЗ' : 'Изменён критерий приёмки');
   }, was && t.designer && (k === 'designer' ? t.priority : k === 'priority' && v) ? `Задача в очереди: ${first(t.designer)}` : 'Сохранено');
 }
 
 /* ---------- смена статуса: даты и раунды ставятся сами ---------- */
+const SENT = 'Сдано на приёмку', NOTE = 'Комментарий к сдаче: ';
+// комментарий к последней сдаче, пока её не приняли и не вернули
+function noteOf(t) {
+  if (t.status !== 'Согласование') return ''; let i = t.log.length - 1; while (i >= 0 && !t.log[i].text.startsWith(SENT)) i--;
+  const l = i < 0 ? null : t.log.slice(i + 1).find((x) => x.text.startsWith(NOTE)); return l ? l.text.slice(NOTE.length) : '';
+}
 function move(id, to) {
   const t = byId(id); if (!t || t.status === to) return;
-  const put = (extra, text, msg) => commit(() => { Object.assign(t, { status: to }, to !== 'Сделано' && { accepted: '' }, extra); log(t, text); }, msg);
+  const put = (extra, text, msg, note) => commit(() => { Object.assign(t, { status: to }, to !== 'Сделано' && { accepted: '' }, extra); log(t, text); if (note) log(t, NOTE + note); }, msg);
   if (t.status === 'Бэклог' && (to === 'Новая' || to === 'Запланировано')) return launch(t);
   if (to === 'Сделано' && t.designer === S.me && !isLead()) return toast('Свою работу принимает другой человек. Сдайте её на приёмку.');
   if (['В работе', 'Согласование', 'Переделка'].includes(to) && !t.designer) return toast('Сначала назначьте дизайнера');
@@ -811,14 +828,16 @@ function move(id, to) {
     const n = S.tasks.filter((x) => x.designer === t.designer && x.status === 'В работе').length;
     return put({ started: t.started || today() }, 'Статус: в работе', n >= S.lists.limit ? `В работе уже ${n + 1}, а лимит ${S.lists.limit}` : 'Задача в работе');
   }
-  const had = t.link;
+  const had = t.link, hadF = t.figma || '';
   if (to === 'Согласование') return ask({
     title: 'Сдать на приёмку', ok: 'Сдать', fields: [
       { k: 'files', l: 'Файлы', type: 'files', val: [] },
-      { k: 'link', l: 'Ссылка на папку или файл на Диске', type: 'url', val: t.link, req: (v) => !pics(t).length && !(CLOUD && (docsOf(t).length || UP.some((u) => u.t === t && !u.bad))) && !v.files.length, msg: 'Приложите файлы или вставьте ссылку', hint: pics(t).length ? `К задаче уже приложено макетов: ${pics(t).length}` : '' },
+      ...(hasFigma() ? [{ k: 'figma', l: 'Ссылка на Figma', type: 'url', val: hadF, ph: 'https://www.figma.com/…' }] : []),
+      { k: 'link', l: 'Ссылка на папку или файл на Диске', type: 'url', val: t.link, req: (v) => !pics(t).length && !(CLOUD && (docsOf(t).length || UP.some((u) => u.t === t && !u.bad))) && !v.files.length && !v.figma, msg: 'Приложите файлы или вставьте ссылку: на Figma или на Диск', hint: pics(t).length ? `К задаче уже приложено макетов: ${pics(t).length}` : '' },
+      { k: 'note', l: 'Комментарий', type: 'textarea', ph: 'Что сделано, на что посмотреть, где исходники' },
       { k: 'acceptor', l: 'Кто принимает', type: 'select', opts: PEOPLE.filter((p) => p !== t.designer), val: t.acceptor || judge(t), req: true },
       { k: 'rounds', l: 'Сколько было раундов правок', type: 'number', val: t.rounds ?? 0, req: true, hint: t.rounds ? 'Возвраты с приёмки уже посчитаны. Добавьте правки, о которых договорились в чате.' : 'Если правок не было, оставьте 0.' }],
-    done: ({ files, link, ...v }) => { put({ ...v, ...(link !== had && { link }), rounds: +v.rounds, ...(t.submitted ? { resubmitted: today() } : { submitted: today() }) }, `Сдано на приёмку, принимает ${first(v.acceptor)}, раундов правок: ${+v.rounds}`, `Сдано. Решает ${first(v.acceptor)}`); sendFiles(t, files); },
+    done: (all) => { const { files, note, link, figma, ...v } = sortLinks(all, had); put({ ...v, ...(link !== had && { link }), ...(figma !== undefined && figma !== hadF && { figma }), rounds: +v.rounds, ...(t.submitted ? { resubmitted: today() } : { submitted: today() }) }, `${SENT}, принимает ${first(v.acceptor)}, раундов правок: ${+v.rounds}`, `Сдано. Решает ${first(v.acceptor)}`, note); sendFiles(t, files); },
   });
   if (to === 'Сделано') return ask({
     title: 'Принять работу', text: t.title + (t.rounds == null ? '' : `. Раундов правок: ${t.rounds}`), ok: 'Принять', fields: [{ k: 'mockups', l: 'Сколько макетов сделано', type: 'number', val: t.mockups ?? (pics(t).length || ''), req: true, hint: 'Нужно для план-факта. Если это не макеты, поставьте 0.' }],
@@ -836,13 +855,13 @@ function move(id, to) {
 }
 
 /* ---------- формы ---------- */
-let F = null;
+let F = null; const NOT_FIGMA = 'Это не ссылка на Figma: в ней должно быть figma.com';
 const need = (f) => (typeof f.req === 'function' ? f.req(F.v) : f.req);
 const mb = (n) => (n > 1e6 ? (n / 1048576).toLocaleString('ru', { maximumFractionDigits: 1 }) + ' МБ' : Math.max(1, Math.round(n / 1024)) + ' КБ');
 const field = (f) => {
   const v = F.v[f.k] ?? '', id = 'f-' + f.k, e = F.err[f.k], a = `id="${id}" data-k="${f.k}"${e ? ` aria-invalid="true" aria-describedby="${id}-e"` : ''}`;
   const c = f.type === 'seg' ? `<div class="seg" role="group" aria-label="${esc(f.l)}">${f.opts.map((o) => { const [x, l] = Array.isArray(o) ? o : [o, o]; return `<button type="button" data-seg="${f.k}" data-v="${esc(x)}" aria-pressed="${x === v}">${esc(l)}</button>`; }).join('')}</div>`
-    : f.type === 'files' ? `<div class="filebar"><button type="button" class="btn sm" id="${id}" data-act="pick" data-field="${f.k}">Выбрать файлы</button><span class="dim">или перетащите их в это окно</span></div>${v.length ? `<ul class="uplist">${v.map((x, i) => `<li><span>${esc(x.name)}</span><small>${mb(x.size)}</small><button type="button" class="link" data-act="unfile" data-field="${f.k}" data-v="${i}" aria-label="Убрать ${esc(x.name)}">Убрать</button>${CLOUD && x.size > MAX_FILE ? `<small class="alert">${TOO_BIG}</small>` : ''}</li>`).join('')}</ul>` : ''}`
+    : f.type === 'files' ? `<div class="filebar"><button type="button" class="btn sm" id="${id}" data-act="pick" data-field="${f.k}">Выбрать файлы</button>${CLOUD ? `<button type="button" class="btn sm folderbtn" data-act="pick" data-dir="1" data-field="${f.k}">Выбрать папку</button>` : ''}<span class="dim">или перетащите в это окно</span></div>${v.length ? `<ul class="uplist">${packs(v).map(([k, L], i) => { const n = k ? `Папка «${k}»` : L[0].f.name, big = CLOUD ? L.filter((x) => x.f.size > MAX_FILE).length : 0; return `<li><span>${esc(n)}</span><small>${k ? `${L.length} ${plural(L.length, 'файл', 'файла', 'файлов')}, ` : ''}${mb(L.reduce((a, x) => a + x.f.size, 0))}</small><button type="button" class="link" data-act="unfile" data-field="${f.k}" data-v="${i}" aria-label="Убрать ${esc(n)}">Убрать</button>${big ? `<small class="alert">${k ? `Не загрузятся: ${big}, они больше 25 МБ. Положите их прямо в папку на Диске.` : TOO_BIG}</small>` : ''}</li>`; }).join('')}</ul>` : ''}`
     : f.type === 'select' ? `<select ${a}>${opts(f.opts, v, f.empty ?? 'Выберите')}</select>`
       : f.type === 'textarea' ? `<textarea ${a} placeholder="${esc(f.ph || '')}">${esc(v)}</textarea>`
         : `<input ${a} type="${f.type || 'text'}"${f.type === 'number' ? ' min="0" step="1" inputmode="numeric"' : ''} value="${esc(v)}" placeholder="${esc(f.ph || '')}" autocomplete="off">`;
@@ -862,6 +881,7 @@ function submitForm() {
     const v = String(F.v[f.k] ?? '').trim(); F.v[f.k] = v;
     if (need(f) && !v) F.err[f.k] = f.msg || 'Заполните это поле';
     else if (f.type === 'url' && v && !url(v)) F.err[f.k] = 'Ссылка должна начинаться с https://';
+    else if (f.k === 'figma' && v && !isFigma(v)) F.err[f.k] = NOT_FIGMA;
     else if (f.type === 'number' && v && !/^\d+$/.test(v)) F.err[f.k] = 'Нужно целое число от 0';
   }
   const bad = Object.keys(F.err)[0];
@@ -869,7 +889,7 @@ function submitForm() {
   const v = {}; live().forEach((f) => { v[f.k] = F.v[f.k]; }); const done = F.done; F.sent = true; $('#modal').close(); done(v);
 }
 const nextId = () => 'Д-' + String(Math.max(0, ...S.tasks.map((t) => +(/^Д-(\d+)$/.exec(t.id)?.[1] || 0))) + 1).padStart(4, '0');
-const blank = (o) => ({ id: nextId(), title: '', designer: '', status: 'Новая', priority: '', deadline: '', role: 'Задача', project: '', type: '', subtype: '', size: '', planMonth: '', mockupsPlan: null, mockups: null, assigned: '', origDeadline: '', author: S.me, acceptor: '', created: today(), started: '', submitted: '', resubmitted: '', accepted: '', rounds: null, reason: '', link: '', brief: '', criterion: '', report: 'Включить', ytPriority: '', tracker: false, log: [], ...o });
+const blank = (o) => ({ id: nextId(), title: '', designer: '', status: 'Новая', priority: '', deadline: '', role: 'Задача', project: '', type: '', subtype: '', size: '', planMonth: '', mockupsPlan: null, mockups: null, assigned: '', origDeadline: '', author: S.me, acceptor: '', created: today(), started: '', submitted: '', resubmitted: '', accepted: '', rounds: null, reason: '', link: '', brief: '', criterion: '', figma: '', report: 'Включить', ytPriority: '', tracker: false, log: [], ...o });
 function newTask(role = 'Задача') {
   const pr = S.tasks.filter((t) => t.role === 'Проект' && !closed(t)).map((t) => [t.id, t.title]);
   ask({
@@ -883,11 +903,12 @@ function newTask(role = 'Задача') {
       ...(canPrio() ? [{ k: 'priority', l: 'Приоритет', type: 'select', opts: PRIOS, empty: 'Не задан' }] : []),
       [{ k: 'planMonth', l: 'Месяц плана', type: 'select', opts: mOpts(), empty: 'Не указан' }, { k: 'mockupsPlan', l: 'Сколько макетов', type: 'number' }],
       { k: 'acceptor', l: 'Кто принимает', type: 'select', opts: PEOPLE, val: isDes() ? '' : S.me, req: true, msg: 'Без принимающего задача зависнет на согласовании' },
-      { k: 'brief', l: 'Бриф', type: 'textarea', ph: 'Размеры, тексты, где будет использоваться' },
+      { k: 'brief', l: 'ТЗ', type: 'textarea', ph: 'Размеры, тексты, где будет использоваться' },
       { k: 'criterion', l: 'Как поймём, что готово', ph: 'Например, 3 размера баннера и исходник в Figma' },
       { k: 'files', l: 'Материалы', type: 'files', val: [] },
+      ...(hasFigma() ? [{ k: 'figma', l: 'Ссылка на Figma', type: 'url', ph: 'https://www.figma.com/…' }] : []),
       { k: 'link', l: 'Папка на Диске', type: 'url', ph: 'https://drive.google.com/…', hint: CLOUD ? 'Если оставить пустым, папка создастся сама вместе с первым файлом.' : '' }],
-    done: ({ files, ...v }) => { const t = blank({ ...v, mockupsPlan: v.mockupsPlan === '' ? null : +v.mockupsPlan, assigned: v.designer ? today() : '' }); commit(() => { log(t, 'Задача поставлена'); S.tasks.push(t); }, `Поставлена ${t.id}. ${t.status === 'Бэклог' ? 'Лежит в бэклоге' : !t.designer ? 'Хана назначит дизайнера' : t.priority ? 'Уже в очереди' : canPrio() ? 'В очереди, приоритет не задан' : 'Приоритет зададут Хана или дизайнер'}`); sendFiles(t, files); },
+    done: (all) => { const { files, ...v } = sortLinks(all), t = blank({ ...v, mockupsPlan: v.mockupsPlan === '' ? null : +v.mockupsPlan, assigned: v.designer ? today() : '' }); commit(() => { log(t, 'Задача поставлена'); S.tasks.push(t); }, `Поставлена ${t.id}. ${t.status === 'Бэклог' ? 'Лежит в бэклоге' : !t.designer ? 'Хана назначит дизайнера' : t.priority ? 'Уже в очереди' : canPrio() ? 'В очереди, приоритет не задан' : 'Приоритет зададут Хана или дизайнер'}`); sendFiles(t, files); },
   });
 }
 
@@ -905,6 +926,8 @@ function drawer() {
     <textarea class="dtitle" rows="1" data-set="title" data-id="${esc(t.id)}" aria-label="Название">${esc(t.title)}</textarea>
     <ol class="path">${path.map(([l, dt], i) => `<li class="${i < lvl ? 'on' : ''}">${l}<small>${dt && (i < lvl || !i) ? dm(dt) : ''}</small></li>`).join('')}</ol>
     ${problem(t) ? `<p class="hint">${esc(problem(t).msg)}</p>` : ''}<div class="dacts">${A}</div>
+    ${noteOf(t) ? `<h3 class="dsec up">Комментарий к сдаче</h3><p class="quote">${esc(noteOf(t))}</p>` : ''}
+    <h3 class="dsec up">ТЗ</h3>${t.tracker && t.brief.length < 100 ? `<p class="dim tznote">Полное ТЗ в таблицу не переносили. <a class="link" href="https://tracker.yandex.ru/${esc(t.id)}" target="_blank" rel="noopener">Посмотреть в Трекере</a></p>` : ''}<textarea class="tz" data-set="brief" data-id="${esc(t.id)}" aria-label="ТЗ" rows="${Math.min(12, Math.max(2, t.brief.split('\n').reduce((a, x) => a + Math.max(1, Math.ceil(x.length / 66)), 0)))}" placeholder="ТЗ не заполнено. Размеры, тексты, где будет использоваться">${esc(t.brief)}</textarea>
     <div class="props">${sel('designer', 'Дизайнер', DESIGNERS, 'Не назначен')}
       ${sel('priority', 'Приоритет', PRIOS, 'Не задан', canPrio() ? '' : '<small>Задают Хана и дизайнеры</small>')}
       <label class="f"><span>Срок</span><input type="date" data-set="deadline" data-id="${esc(t.id)}" value="${t.deadline}">${late(t) ? `<small class="alert">${dueText(t)}</small>` : ''}${t.origDeadline ? `<small>Был: ${dm(t.origDeadline)}</small>` : ''}</label>
@@ -913,9 +936,9 @@ function drawer() {
       ${sel('size', 'Сложность', DATA.lists.sizes, 'Без оценки')}${sel('planMonth', 'Месяц плана', mOpts(t.planMonth), 'Не указан')}${numF(t, 'mockupsPlan', 'Макеты, план')}${numF(t, 'mockups', 'Макеты, факт')}${t.role === 'Проект' ? '' : sel('project', 'Проект', projects, 'Без проекта')}</div>
     ${t.role === 'Проект' ? `<h3 class="dsec">Этапы${s.length ? `, готово ${s.filter((x) => x.status === 'Сделано').length} из ${s.length}` : ''}</h3><ol class="stages">${s.map((x) => `<li>${pie(x.status)}${title(x)}<span>${esc(x.status)}</span></li>`).join('')}</ol><form class="addstage" data-form="stage" data-id="${esc(t.id)}"><input name="title" placeholder="Название этапа" aria-label="Новый этап" autocomplete="off"><button class="btn sm">Добавить этап</button></form>` : ''}
     ${datesBox(t)}<h3 class="dsec">Файлы</h3>${P.length ? `<div class="strip">${(UI.allPics === t.id ? P : P.slice(0, 12)).map((p) => `<button data-act="photo" data-id="${p.id}" title="${esc(p.file)}">${!p.data && IMG[p.id] === '' ? `<span class="nopic">${esc(p.file)}</span>` : `<img src="${src(p)}" alt="${esc(p.title)}">`}</button>`).join('')}</div>${P.length > 12 && UI.allPics !== t.id ? `<button class="more" data-act="allpics" data-id="${esc(t.id)}">Показать ещё ${P.length - 12}</button>` : ''}` : ''}${CLOUD ? docList(t) + dirNote(t, P) : ''}<div id="upbox">${CLOUD ? upBox(t) : ''}</div>
-    <div class="filebar"><button class="btn sm" data-act="pick" data-id="${esc(t.id)}">Загрузить файлы</button>${url(t.link) ? `<a class="link" href="${esc(t.link)}" target="_blank" rel="noopener">Открыть папку на Диске</a>` : '<span class="dim">или перетащите их в карточку</span>'}</div>
+    <div class="filebar"><button class="btn sm" data-act="pick" data-id="${esc(t.id)}">Загрузить файлы</button>${CLOUD ? `<button class="btn sm folderbtn" data-act="pick" data-dir="1" data-id="${esc(t.id)}">Загрузить папку</button>` : ''}${url(t.link) && !isFigma(t.link) ? `<a class="link" href="${esc(t.link)}" target="_blank" rel="noopener">${dirOf(t) ? 'Открыть на Диске' : 'Открыть ссылку'}</a>` : ''}${url(figmaOf(t)) ? `<a class="link" href="${esc(figmaOf(t))}" target="_blank" rel="noopener">Открыть в Figma</a>` : ''}${t.link || figmaOf(t) ? '' : '<span class="dim">или перетащите в карточку</span>'}</div>
+    <label class="f" style="margin-bottom:14px"><span>Ссылка на Figma</span><input type="url" data-set="figma" data-id="${esc(t.id)}" value="${esc(t.figma || '')}" placeholder="${hasFigma() ? 'https://www.figma.com/…' : 'Появится, когда в таблице обновят Код.gs'}"${hasFigma() ? '' : ' disabled'}></label>
     <label class="f"><span>Папка на Диске</span><input type="url" data-set="link" data-id="${esc(t.id)}" value="${esc(t.link)}" placeholder="${CLOUD ? 'Появится сама после первой загрузки' : 'https://drive.google.com/…'}"></label>
-    <h3 class="dsec">Бриф</h3><textarea data-set="brief" data-id="${esc(t.id)}" aria-label="Бриф" rows="${Math.min(14, Math.max(3, Math.ceil(t.brief.length / 62)))}" placeholder="Размеры, тексты, где будет использоваться">${esc(t.brief)}</textarea>
     <h3 class="dsec">Как поймём, что готово</h3><textarea data-set="criterion" data-id="${esc(t.id)}" aria-label="Критерий приёмки" rows="2" style="min-height:62px" placeholder="Например, 3 размера баннера и исходник в Figma">${esc(t.criterion)}</textarea>
     <h3 class="dsec">История${t.rounds ? `, правок: ${t.rounds}` : ''}</h3><ul class="log">${hist.map(([dd, x]) => `<li><time>${dm(dd)}</time><span>${esc(x)}</span></li>`).join('')}${t.log.map((l) => `<li><time>${dm(l.d)}</time><span>${esc(l.text)} <span class="dim">(${esc(first(l.who))})</span></span></li>`).join('')}</ul>${closed(t) ? '' : `<button class="more" data-act="move" data-id="${esc(t.id)}" data-to="Отменено">Отменить задачу</button>`}</div>`;
   if (!d.open) d.showModal(); d.scrollTop = y;
@@ -945,17 +968,35 @@ async function upload(files, task = '') {
 }
 
 /* ---------- выбор и перетаскивание файлов ---------- */
-// поле выбора одно и вне страницы: пока открыто окно с файлами, карточка может перерисоваться
-const picker = document.createElement('input'); picker.type = 'file'; picker.multiple = true; let pickTo = null;
-picker.addEventListener('change', () => { const L = [...picker.files]; picker.value = ''; if (L.length) pickTo?.(L); });
-const sendFiles = (t, files) => { if (files?.length) (CLOUD ? sendCloud(t, files) : upload(files, t.id)); };
+// Каждый файл ходит парой { f, dir }: dir это путь внутри выбранной папки.
+// Поля выбора вне страницы: пока открыто окно с файлами, карточка может перерисоваться.
+let pickTo = null; const MANY = 300;
+const pickers = [0, 1].map((dir) => {
+  const p = document.createElement('input'); p.type = 'file'; p.multiple = true; if (dir) p.webkitdirectory = true;
+  p.addEventListener('change', () => { const L = [...p.files].map((f) => ({ f, dir: dir ? (f.webkitRelativePath || '').split('/').slice(0, -1).join('/') : '' })); p.value = ''; pickTo?.(L); }); return p;
+});
+// служебные файлы Windows и macOS внутри папок никому не нужны
+const useful = (L) => { const R = L.filter((x) => !x.dir || !/^(\.|~\$|Thumbs\.db$|desktop\.ini$|Icon\r?$)/i.test(x.f.name) && !/(^|\/)(\.|__MACOSX)/.test(x.dir)); if (!R.length) { toast('В папке нет файлов'); return []; } if (R.length > MANY) { toast(`Больше ${MANY} файлов за раз не загрузить. Такую папку перетащите прямо на Диск.`); return []; } return R; };
+const packs = (L) => { const m = new Map(); L.forEach((x, i) => { const k = x.dir.split('/')[0], id = k ? 'd' + k : i; if (!m.has(id)) m.set(id, [k, []]); m.get(id)[1].push(x); }); return [...m.values()]; };
+// записи о папках доступны только во время самого события, поэтому берём их сразу, до первого await
+async function unpack(dt) {
+  const files = [...dt.files], E = [...dt.items].map((i) => i.webkitGetAsEntry?.()).filter(Boolean); if (!E.some((e) => e.isDirectory)) return files.map((f) => ({ f, dir: '' }));
+  const out = [], walk = async (e, dir) => {
+    if (out.length > MANY * 2) return;
+    if (e.isFile) { out.push({ f: await new Promise((ok, no) => { e.file(ok, no); }), dir }); return; }
+    const r = e.createReader(); for (;;) { const part = await new Promise((ok, no) => { r.readEntries(ok, no); }); if (!part.length) break; for (const x of part) await walk(x, dir ? `${dir}/${e.name}` : e.name); }
+  };
+  for (const e of E) await walk(e, ''); return out;
+}
+const sendFiles = (t, files) => { if (files?.length) (CLOUD ? sendCloud(t, files) : upload(files.map((x) => x.f), t.id)); };
 const addFiles = (k, L) => { F.v[k] = [...F.v[k], ...L]; F.err = {}; drawForm(); $('#f-' + k)?.focus(); };
 let inner = false; document.addEventListener('dragstart', () => { inner = true; }, true); document.addEventListener('dragend', () => { inner = false; }, true); // картинку с самой страницы загружать не нужно
 const zone = (e) => { if (inner || ![...(e.dataTransfer?.types || [])].includes('Files')) return undefined; const d = e.target.closest?.('#modal, #drawer'); return d && (d.id === 'drawer' ? UI.open : live().some((f) => f.type === 'files')) ? d : null; };
 const unmark = () => document.querySelectorAll('.dropping').forEach((x) => x.classList.remove('dropping'));
 document.addEventListener('dragover', (e) => { const z = zone(e); if (z === undefined) return; e.preventDefault(); e.dataTransfer.dropEffect = z ? 'copy' : 'none'; if (!z || !z.classList.contains('dropping')) unmark(); z?.classList.add('dropping'); });
 document.addEventListener('dragleave', (e) => { if (!e.relatedTarget) unmark(); });
-document.addEventListener('drop', (e) => { const z = zone(e); if (z === undefined) return; e.preventDefault(); unmark(); const L = [...e.dataTransfer.files]; if (!z || !L.length) return; if (z.id === 'drawer') sendFiles(byId(UI.open), L); else addFiles(live().find((f) => f.type === 'files').k, L); });
+document.addEventListener('drop', (e) => { const z = zone(e); if (z === undefined) return; e.preventDefault(); unmark(); if (!z) return; const t = z.id === 'drawer' ? byId(UI.open) : null, form = F, k = t ? '' : live().find((f) => f.type === 'files').k;
+  unpack(e.dataTransfer).then((L) => { L = useful(L); if (!L.length) return; if (t) sendFiles(t, L); else if (F === form && $('#modal').open) addFiles(k, L); }, () => toast('Не получилось прочитать папку. Попробуйте кнопку «Загрузить папку».')); });
 
 /* ---------- события ---------- */
 const ACT = {
@@ -978,8 +1019,8 @@ const ACT = {
   folder: (e) => { UI.folder = e.dataset.v; render(); },
   photo: (e) => { UI.photo = e.dataset.id; lightbox(); },
   fromphoto: (e) => ACT.open(e),
-  pick: (e) => { const k = e.dataset.field, t = byId(e.dataset.id); pickTo = k ? (L) => addFiles(k, L) : (L) => sendFiles(t, L); picker.click(); },
-  unfile: (e) => { F.v[e.dataset.field].splice(+e.dataset.v, 1); drawForm(); $('#f-' + e.dataset.field)?.focus(); },
+  pick: (e) => { const k = e.dataset.field, t = byId(e.dataset.id); pickTo = (L) => { L = useful(L); if (L.length) { if (k) addFiles(k, L); else sendFiles(t, L); } }; pickers[e.dataset.dir ? 1 : 0].click(); },
+  unfile: (e) => { const k = e.dataset.field; F.v[k] = packs(F.v[k]).filter((_, i) => i !== +e.dataset.v).flatMap(([, L]) => L); drawForm(); $('#f-' + e.dataset.field)?.focus(); },
   allpics: (e) => { UI.allPics = e.dataset.id; drawer(); },
   untag: (e) => { const p = S.photos.find((x) => x.id === UI.photo); commit(() => { p.tags = p.tags.filter((t) => t !== e.dataset.v); }, 'Тег убран'); lightbox(); },
   close: () => $('#modal').close(), closedrawer: () => { UI.open = null; $('#drawer').close(); }, closelight: () => $('#light').close(),
@@ -1010,8 +1051,9 @@ document.addEventListener('change', (ev) => {
   else if (e.dataset.set) {
     const t = byId(e.dataset.id), v = e.value.trim();
     if (e.dataset.set === 'title' && !v) { e.value = t.title; return toast('У задачи должно быть название'); }
-    if (e.dataset.set === 'link' && v && !url(v)) return toast('Ссылка должна начинаться с https://');
-    const k = e.dataset.set; setTimeout(() => setField(t, k, v));
+    if ((e.dataset.set === 'link' || e.dataset.set === 'figma') && v && !url(v)) return toast('Ссылка должна начинаться с https://');
+    if (e.dataset.set === 'figma' && v && !isFigma(v)) return toast(NOT_FIGMA);
+    const k = e.dataset.set === 'link' && isFigma(v) && !t.figma && hasFigma() ? 'figma' : e.dataset.set; if (k !== e.dataset.set) e.value = t.link; setTimeout(() => setField(t, k, v));
   }
 });
 document.addEventListener('submit', (ev) => {
@@ -1333,7 +1375,7 @@ Object.assign(ACT, {
 document.addEventListener('click', (ev) => { const a = ev.target.closest('#nav a'); if (a && UI.more && a.getAttribute('href') === location.hash) { UI.more = false; render(); } });
 
 /* Общие данные: CRM внутри Google Таблицы. В файле-прототипе этот код спит (CLOUD = false). */
-const FIELDS = ['title', 'designer', 'status', 'priority', 'deadline', 'role', 'project', 'type', 'subtype', 'size', 'planMonth', 'mockupsPlan', 'mockups', 'author', 'acceptor', 'created', 'assigned', 'started', 'submitted', 'resubmitted', 'accepted', 'origDeadline', 'rounds', 'reason', 'link', 'brief', 'criterion', 'report'];
+const FIELDS = ['title', 'designer', 'status', 'priority', 'deadline', 'role', 'project', 'type', 'subtype', 'size', 'planMonth', 'mockupsPlan', 'mockups', 'author', 'acceptor', 'created', 'assigned', 'started', 'submitted', 'resubmitted', 'accepted', 'origDeadline', 'rounds', 'reason', 'link', 'figma', 'brief', 'criterion', 'report'];
 const LISTK = ['types', 'subtypes', 'designers', 'people', 'reasons'], GOALK = ['mockups', 'projects', 'tasks', 'note'];
 const clone = (o) => JSON.parse(JSON.stringify(o));
 const coreOf = (s) => clone({ tasks: s.tasks, lists: s.lists, plan: s.plan, photos: s.photos.map(({ id, title, tags, task }) => ({ id, title, tags, task })) });
@@ -1379,7 +1421,9 @@ function rename(s, ids) {
 const BOOT = window.CRM.BOOT, rpc = window.CRM.rpc;
 let M = null, U = null, busy = false, req = null, stale = false, seenAt = 0, WARN = [], FILES = [];
 const metaOf = (list, meta) => { const m = new Map(meta.map((p) => [p.id, p])); return list.map((p) => ({ title: p.file.replace(/\.[^.]+$/, ''), tags: [], task: '', w: 4, h: 3, full: '', ...p, ...m.get(p.id) })); };
-const stateOf = (c) => { WARN = c.warn; return { tasks: clone(c.tasks), lists: clone(c.lists), plan: clone(c.plan), photos: metaOf(FILES, c.photos) }; };
+// прежний код таблицы про Figma не знает: тогда поле закрыто, иначе запись ходила бы по кругу
+let FIG = false;
+const stateOf = (c) => { WARN = c.warn; FIG = c.tasks.some((t) => 'figma' in t); return { tasks: clone(c.tasks).map((t) => ({ figma: '', ...t })), lists: clone(c.lists), plan: clone(c.plan), photos: metaOf(FILES, c.photos) }; };
 let META = [];
 const store = (k, v) => { try { if (v === undefined) return localStorage.getItem('crm-' + k); localStorage.setItem('crm-' + k, v); } catch { /* браузер не даёт хранить: не страшно */ } return ''; };
 function loadCloud() {
@@ -1435,14 +1479,14 @@ async function getThumbs() {
   await Promise.all([run(), run(), run()]);
 }
 // ready: '' ещё грузим, 'ok' список есть, 'old' в таблице прежний код без папок задач
-let ready = '', BAD = [], DOCS = []; const peeked = {}, listed = {};
+let ready = '', BAD = [], DOCS = [], MORE = []; const peeked = {}, listed = {};
 async function loadPhotos() {
   if (!BOOT.folder && !S.tasks.some(dirOf)) { ready = 'ok'; return; }
   let r;
   try {
     try { r = await rpc('pics', ''); ready = 'ok'; } catch (e) { if (!/Неизвестный запрос/.test(errText(e))) throw e; r = { files: BOOT.folder ? await rpc('photos') : [] }; ready = 'old'; }
   } catch (e) { UI.photoErr = errText(e); ready = 'fail'; softRender(); return; }
-  UI.photoErr = r.error || ''; BAD = r.bad || []; const keep = (now, was) => [...was.filter((p) => young(p) && !now.some((x) => x.id === p.id)), ...now]; DOCS = keep(r.docs || [], DOCS); S.tasks.forEach((t) => { const d = dirOf(t); if (d) { peeked[d] = Date.now(); listed[d] = true; } }); setFiles(keep(r.files, FILES));
+  UI.photoErr = r.error || ''; BAD = r.bad || []; MORE = r.more || []; const keep = (now, was) => [...was.filter((p) => young(p) && !now.some((x) => x.id === p.id)), ...now]; DOCS = keep(r.docs || [], DOCS); S.tasks.forEach((t) => { const d = dirOf(t); if (d) { peeked[d] = Date.now(); listed[d] = true; } }); setFiles(keep(r.files, FILES));
 }
 // новый список файлов; правки фото, которые ещё не ушли в таблицу, остаются
 function setFiles(files) {
@@ -1458,14 +1502,14 @@ function remake(list, now, d) {
 }
 // файлы без превью: документы, архивы, исходники
 const docsOf = (t) => { const d = dirOf(t); return d ? DOCS.filter((x) => { const own = META.find((p) => p.id === x.id)?.task; return own ? own === t.id : x.in.includes(d); }) : []; };
-const docList = (t) => { const L = docsOf(t); return L.length ? `<ul class="uplist">${L.map((x) => `<li><a class="link" href="https://drive.google.com/open?id=${esc(x.id)}" target="_blank" rel="noopener">${esc(x.file)}</a></li>`).join('')}</ul>` : ''; };
+const docList = (t) => { const L = docsOf(t), all = UI.allPics === t.id || L.length < 10; return L.length ? `<ul class="uplist">${(all ? L : L.slice(0, 8)).map((x) => `<li><a class="link" href="https://drive.google.com/open?id=${esc(x.id)}" target="_blank" rel="noopener">${esc(x.file)}</a>${x.sub ? `<small>${esc(x.sub)}</small>` : ''}</li>`).join('')}</ul>${all ? '' : `<button class="more" data-act="allpics" data-id="${esc(t.id)}">Показать ещё ${L.length - 8} ${plural(L.length - 8, 'файл', 'файла', 'файлов')}</button>`}` : ''; };
 // открыли карточку: папка могла пополниться, перечитываем только её и не чаще раза в две минуты
 async function peek(t) {
   const d = dirOf(t); if (!d || ready !== 'ok' || Date.now() - (peeked[d] || 0) < 12e4) return;
   if (dirOf(M.tasks.find((x) => x.id === t.id) || {}) !== d) return; // новая ссылка ещё не дошла до таблицы
   peeked[d] = Date.now(); let r; try { r = await rpc('pics', d); } catch { peeked[d] = 0; return; }
   const first = !listed[d]; listed[d] = true;
-  const had = JSON.stringify([FILES, DOCS, BAD]); BAD = [...BAD.filter((x) => x !== d), ...r.bad]; DOCS = remake(DOCS, r.docs, d);
+  const had = JSON.stringify([FILES, DOCS, BAD]); BAD = [...BAD.filter((x) => x !== d), ...r.bad]; MORE = [...MORE.filter((x) => x !== d), ...(r.more || [])]; DOCS = remake(DOCS, r.docs, d);
   const files = remake(FILES, r.files, d); if (JSON.stringify([files, DOCS, BAD]) !== had) setFiles(files); else if (first) softRender();
 }
 function dirNote(t, P) {
@@ -1474,32 +1518,34 @@ function dirNote(t, P) {
   if (ready === 'old') return say('Фото из папки появятся, когда в таблице обновят Код.gs.');
   if (ready === 'fail') return say(`Фото не загрузились: ${esc(UI.photoErr)}`);
   if (!P.length) return listed[d] ? (docsOf(t).length || UP.some((u) => u.t === t) ? '' : say('В папке пока пусто.')) : say('Загружаем фото из папки.');
+  if (MORE.includes(d)) return say('В папке много файлов, здесь только последние. Остальные на Диске.');
   return n > 1 ? say(`Папка общая, на неё ссылаются ${n} ${plural(n, 'задача', 'задачи', 'задач')}. Чтобы оставить фото только у одной, откройте его и выберите задачу.`) : '';
 }
 
 /* ---------- загрузка файлов в папку задачи ---------- */
 const MAX_FILE = 25 * 1048576, TOO_BIG = 'Больше 25 МБ. Положите его прямо в папку на Диске.', UP = []; let pumping = false;
-const upBox = (t) => { const L = UP.filter((u) => u.t === t); return L.length ? `<ul class="uplist" role="status">${L.map((u) => `<li><span>${esc(u.f.name)}</span><small>${u.bad ? mb(u.f.size) : u.go ? 'загружаем…' : 'ждёт очереди'}</small>${u.bad ? `${u.stop ? '' : `<button class="link" data-act="upagain" data-v="${u.uid}">Повторить</button>`}<button class="link" data-act="upskip" data-v="${u.uid}">Убрать</button><small class="alert">${esc(u.bad)}</small>` : ''}</li>`).join('')}</ul>` : ''; };
+const upBox = (t) => { const mine = UP.filter((u) => u.t === t), wait = mine.filter((u) => !u.bad && !u.go), fail = mine.filter((u) => u.bad), again = fail.filter((u) => !u.stop).length, L = [...mine.filter((u) => u.go), ...(wait.length > 3 ? [] : wait), ...fail.slice(0, 5)]; return mine.length ? `<ul class="uplist" role="status">${L.map((u) => `<li><span>${esc(u.f.name)}</span><small>${u.bad ? mb(u.f.size) : u.go ? 'загружаем…' : 'ждёт очереди'}</small>${u.bad ? `${u.stop ? '' : `<button class="link" data-act="upagain" data-v="${u.uid}">Повторить</button>`}<button class="link" data-act="upskip" data-v="${u.uid}">Убрать</button><small class="alert">${esc(u.bad)}</small>` : ''}</li>`).join('')}${wait.length > 3 ? `<li><small>Ждут очереди: ${wait.length}</small></li>` : ''}${fail.length > 1 ? `<li><small class="alert">Не загрузилось: ${fail.length}</small>${again ? '<button class="link" data-act="upagain" data-v="all">Повторить все</button>' : ''}<button class="link" data-act="upskip" data-v="all">Убрать все</button></li>` : ''}</ul>` : ''; };
 function showUp() { const t = UI.open && byId(UI.open), b = $('#upbox'), n = UP.filter((u) => !u.bad).length; if (t && b) b.innerHTML = upBox(t); if (n) status(`Загружаем файлы: ${n}`); }
 function sendCloud(t, files) {
-  for (const f of files) UP.push({ t, f, uid: Date.now().toString(36) + Math.random().toString(36).slice(2, 10), bad: f.size > MAX_FILE ? TOO_BIG : '', stop: f.size > MAX_FILE });
-  const big = files.filter((f) => f.size > MAX_FILE).length; showUp(); if (big && UI.open !== t.id) toast(`Не загрузятся ${big} из ${files.length}: файлы больше 25 МБ`); pump();
+  for (const { f, dir } of files) UP.push({ t, f, dir, uid: Date.now().toString(36) + Math.random().toString(36).slice(2, 10), bad: f.size > MAX_FILE ? TOO_BIG : '', stop: f.size > MAX_FILE });
+  const big = files.filter((x) => x.f.size > MAX_FILE).length; showUp(); if (big && UI.open !== t.id) toast(`Не загрузятся ${big} из ${files.length}: файлы больше 25 МБ`); pump();
 }
-const read64 = (f) => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1] || ''); r.onerror = () => no(new Error('Файл не читается. Папку целиком загрузить нельзя, выберите файлы в ней.')); r.readAsDataURL(f); });
+const read64 = (f) => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1] || ''); r.onerror = () => no(new Error('Файл не читается. Возможно, его переместили или он открыт в другой программе.')); r.readAsDataURL(f); });
 async function smallPic(f) { if (!f.type.startsWith('image/')) return ''; try { const b = await createImageBitmap(f), k = Math.min(1, 480 / Math.max(b.width, b.height)), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(b.width * k)); c.height = Math.max(1, Math.round(b.height * k)); const g = c.getContext('2d'); g.fillStyle = '#161616'; g.fillRect(0, 0, c.width, c.height); g.drawImage(b, 0, 0, c.width, c.height); return c.toDataURL('image/jpeg', .74); } catch { return ''; } }
 async function pump() {
   if (pumping) return; pumping = true; const done = new Map(); let fail = null;
-  for (let u; (u = UP.find((x) => !x.bad));) {
+  const next = () => UP.find((x) => !x.bad && !x.go), one = async () => { for (let u; (u = next());) {
     u.go = true; showUp();
     try {
       while (busy || req || opsN(diff(M, coreOf(S)))) await wait(250); // новой задаче сначала нужен код из таблицы
       if (!S.tasks.includes(u.t)) throw new Error('Задачи уже нет.');
-      const [data, small] = await Promise.all([read64(u.f), smallPic(u.f)]), q = { task: u.t.id, name: u.f.name, type: u.f.type, uid: u.uid, data }; let r;
+      const [data, small] = await Promise.all([read64(u.f), smallPic(u.f)]), q = { task: u.t.id, name: u.f.name, type: u.f.type, path: u.dir, uid: u.uid, data }; let r;
       try { r = await rpc('upload', q); } catch (e) { if ('auth' in e) throw e; await wait(2000); r = await rpc('upload', q); } // связь оборвалась: тот же файл второй раз не ляжет
       UP.splice(UP.indexOf(u), 1); took(u.t, r, small); done.set(u.t, (done.get(u.t) || 0) + 1);
     } catch (e) { u.go = false; u.bad = /Неизвестный запрос/.test(errText(e)) ? 'Загрузка заработает, когда в таблице обновят Код.gs.' : errText(e); fail = u; }
     showUp();
-  }
+  } };
+  while (next()) await Promise.all([one(), one(), one()]); // по три сразу: папка на сотню файлов иначе идёт слишком долго
   pumping = false; let n = 0; done.forEach((k, t) => { n += k; if (S.tasks.includes(t)) log(t, `Добавлено файлов: ${k}`); });
   if (n) { save(); render(); } else status('Сохранено');
   if (fail) toast(`Не загрузилось: ${fail.f.name}. ${fail.bad}`); else if (n) toast(`Загружено файлов: ${n}`);
@@ -1511,8 +1557,9 @@ function took(t, r, small) {
 }
 
 if (CLOUD) {
-  ACT.upagain = (e) => { const u = UP.find((x) => x.uid === e.dataset.v); if (u) { u.bad = ''; showUp(); pump(); } };
-  ACT.upskip = (e) => { const i = UP.findIndex((x) => x.uid === e.dataset.v); if (i >= 0) UP.splice(i, 1); showUp(); };
+  const picked = (e) => UP.filter((x) => x.bad && (e.dataset.v === 'all' ? x.t.id === UI.open : x.uid === e.dataset.v));
+  ACT.upagain = (e) => { picked(e).filter((u) => !u.stop).forEach((u) => { u.bad = ''; }); showUp(); pump(); };
+  ACT.upskip = (e) => { picked(e).forEach((u) => UP.splice(UP.indexOf(u), 1)); showUp(); };
   ACT.undo = () => {
     if (!U) return; const ops = diff(U.after, U.before); U = null; ops.log = [];
     patch(S, ops); ops.tasks.filter((o) => o.set).forEach((o) => { const t = byId(o.id); if (t) log(t, 'Последнее изменение отменено'); });
