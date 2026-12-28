@@ -578,7 +578,10 @@ const stages = (p) => S.tasks.filter((t) => t.project === p.id && t.role === 'П
 const prioN = (t) => { const i = PRIOS.indexOf(t.priority); return i < 0 ? 9 : i; };
 const order = (a, b) => prioN(a) - prioN(b) || (a.deadline || '9999').localeCompare(b.deadline || '9999') || (a.created || '9999').localeCompare(b.created || '9999') || a.id.localeCompare(b.id, 'ru', { numeric: true });
 // срочное, затем приоритет, срок, дата постановки; проект с этапами уступает место этапам
-const later = (t) => t.planMonth > today().slice(0, 7) && t.priority !== 'Срочно' && ['Новая', 'Запланировано'].includes(t.status);
+// месяц плана берём из срока; вписанный вручную нужен, только пока срока нет
+const planOf = (t) => (t.deadline ? t.deadline.slice(0, 7) : t.planMonth || '');
+// задачи со сроком из очереди не прячем: к началу месяца на них может не остаться времени
+const later = (t) => !t.deadline && t.planMonth > today().slice(0, 7) && t.priority !== 'Срочно' && ['Новая', 'Запланировано'].includes(t.status);
 const queue = (who) => S.tasks.filter((t) => t.designer === who && inAcc(t) && !later(t) && ['Новая', 'Запланировано', 'В работе', 'Переделка'].includes(t.status) && !(t.role === 'Проект' && stages(t).length)).sort(order);
 const inReview = () => S.tasks.filter((t) => t.status === 'Согласование').sort((a, b) => (a.resubmitted || a.submitted || '').localeCompare(b.resubmitted || b.submitted || ''));
 const judge = (t) => t.acceptor || (t.author && PEOPLE.includes(t.author) && t.author !== t.designer ? t.author : LEAD);
@@ -700,7 +703,7 @@ const SCREENS = {
     const P = S.tasks.filter((t) => t.role === 'Проект' && t.status !== 'Отменено').sort((a, b) => closed(a) - closed(b) || stages(b).length - stages(a).length || order(a, b));
     return top_('Проекты', '<button class="btn" data-act="newproj">Новый проект</button>') + P.map((p) => {
       const s = stages(p), over = s.filter(late).length, d = s.filter((t) => t.status === 'Сделано').length, pct = s.length ? Math.round(d / s.length * 100) + '%' : closed(p) ? '100%' : '';
-      return `<article class="proj"><h3>${title(p)}</h3><span class="pct">${pct}</span><p class="dim">${esc([p.designer && 'Ведёт ' + first(p.designer), p.status.toLowerCase(), s.length ? `готово ${d} из ${s.length}` : '', p.planMonth && 'план: ' + mName(p.planMonth).toLowerCase(), p.deadline && 'срок: ' + dueText(p), p.accepted && 'принят ' + dm(p.accepted)].filter(Boolean).join(', '))}</p>
+      return `<article class="proj"><h3>${title(p)}</h3><span class="pct">${pct}</span><p class="dim">${esc([p.designer && 'Ведёт ' + first(p.designer), p.status.toLowerCase(), s.length ? `готово ${d} из ${s.length}` : '', !p.deadline && p.planMonth && 'план: ' + mName(p.planMonth).toLowerCase(), p.deadline && 'срок: ' + dueText(p), p.accepted && 'принят ' + dm(p.accepted)].filter(Boolean).join(', '))}</p>
         ${closed(p) ? '' : `<p>${over ? `<span class="alert">Просрочено этапов: ${over}. </span>` : ''}${nextStage(p, s)}</p>`}
         ${s.length ? `<div class="steps" aria-hidden="true">${s.map((t) => `<i class="${t.status === 'Сделано' ? 'd' : ['В работе', 'Переделка', 'Согласование'].includes(t.status) ? 'w' : ''}"></i>`).join('')}</div><ol class="stages">${s.map((t) => `<li>${pie(t.status)}${title(t)}<span>${esc([t.status, first(t.designer), t.deadline && dueText(t)].filter(Boolean).join(', '))}</span></li>`).join('')}</ol>` : ''}
         ${closed(p) ? '' : UI.addTo !== p.id ? `<button class="more" data-act="addto" data-id="${esc(p.id)}">Добавить этап</button>` : `<form class="addstage" data-form="stage" data-id="${esc(p.id)}"><input name="title" placeholder="Название этапа" aria-label="Новый этап проекта «${esc(p.title)}»" autocomplete="off"><button class="btn sm">Добавить этап</button></form>`}</article>`;
@@ -903,7 +906,7 @@ function newTask(role = 'Задача') {
       { k: 'status', l: 'Когда делать', type: 'seg', opts: [['Новая', 'В работу'], ['Бэклог', 'Идея на потом']], val: 'Новая', req: true },
       [{ k: 'designer', l: 'Дизайнер', type: 'select', opts: DESIGNERS, val: isDes() ? S.me : '', empty: 'Решит Хана' }, { k: 'deadline', l: 'Срок', type: 'date' }],
       ...(canPrio() ? [{ k: 'priority', l: 'Приоритет', type: 'select', opts: PRIOS, empty: 'Не задан' }] : []),
-      [{ k: 'planMonth', l: 'Месяц плана', type: 'select', opts: mOpts(), empty: 'Не указан' }, { k: 'mockupsPlan', l: 'Сколько макетов', type: 'number' }],
+      { k: 'mockupsPlan', l: 'Сколько макетов', type: 'number' },
       { k: 'acceptor', l: 'Кто принимает', type: 'select', opts: PEOPLE, val: isDes() ? '' : S.me, req: true, msg: 'Без принимающего задача зависнет на согласовании' },
       { k: 'brief', l: 'ТЗ', type: 'textarea', ph: 'Размеры, тексты, где будет использоваться' },
       { k: 'criterion', l: 'Как поймём, что готово', ph: 'Например, 3 размера баннера и исходник в Figma' },
@@ -935,7 +938,7 @@ function drawer() {
       <label class="f"><span>Срок</span><input type="date" data-set="deadline" data-id="${esc(t.id)}" value="${t.deadline}">${late(t) ? `<small class="alert">${dueText(t)}</small>` : ''}${t.origDeadline ? `<small>Был: ${dm(t.origDeadline)}</small>` : ''}</label>
       ${sel('acceptor', 'Кто принимает', PEOPLE, 'Не указан')}
       ${sel('type', 'Тип', TYPES, 'Не указан')}${sel('subtype', 'Подтип', SUBTYPES, 'Не указан')}
-      ${sel('size', 'Сложность', DATA.lists.sizes, 'Без оценки')}${sel('planMonth', 'Месяц плана', mOpts(t.planMonth), 'Не указан')}${numF(t, 'mockupsPlan', 'Макеты, план')}${numF(t, 'mockups', 'Макеты, факт')}${t.role === 'Проект' ? '' : sel('project', 'Проект', projects, 'Без проекта')}</div>
+      ${sel('size', 'Сложность', DATA.lists.sizes, 'Без оценки')}${t.deadline ? `<label class="f"><span>Месяц плана</span><select disabled>${opts([[planOf(t), mName(planOf(t))]], planOf(t))}</select><small>Берётся из срока</small></label>` : sel('planMonth', 'Месяц плана', mOpts(t.planMonth), 'Подставится из срока')}${numF(t, 'mockupsPlan', 'Макеты, план')}${numF(t, 'mockups', 'Макеты, факт')}${t.role === 'Проект' ? '' : sel('project', 'Проект', projects, 'Без проекта')}</div>
     ${t.role === 'Проект' ? `<h3 class="dsec">Этапы${s.length ? `, готово ${s.filter((x) => x.status === 'Сделано').length} из ${s.length}` : ''}</h3><ol class="stages">${s.map((x) => `<li>${pie(x.status)}${title(x)}<span>${esc(x.status)}</span></li>`).join('')}</ol><form class="addstage" data-form="stage" data-id="${esc(t.id)}"><input name="title" placeholder="Название этапа" aria-label="Новый этап" autocomplete="off"><button class="btn sm">Добавить этап</button></form>` : ''}
     ${datesBox(t)}<h3 class="dsec">Файлы</h3>${P.length ? `<div class="strip">${(UI.allPics === t.id ? P : P.slice(0, 12)).map((p) => `<button data-act="photo" data-id="${p.id}" title="${esc(p.file)}">${!p.data && IMG[p.id] === '' ? `<span class="nopic">${esc(p.file)}</span>` : `<img src="${src(p)}" alt="${esc(p.title)}">`}</button>`).join('')}</div>${P.length > 12 && UI.allPics !== t.id ? `<button class="more" data-act="allpics" data-id="${esc(t.id)}">Показать ещё ${P.length - 12}</button>` : ''}` : ''}${CLOUD ? docList(t) + dirNote(t, P) : ''}<div id="upbox">${CLOUD ? upBox(t) : ''}</div>
     <div class="filebar"><button class="btn sm" data-act="pick" data-id="${esc(t.id)}">Загрузить файлы</button>${CLOUD ? `<button class="btn sm folderbtn" data-act="pick" data-dir="1" data-id="${esc(t.id)}">Загрузить папку</button>` : ''}${url(t.link) && !isFigma(t.link) ? `<a class="link" href="${esc(t.link)}" target="_blank" rel="noopener">${dirOf(t) ? 'Открыть на Диске' : 'Открыть ссылку'}</a>` : ''}${url(figmaOf(t)) ? `<a class="link" href="${esc(figmaOf(t))}" target="_blank" rel="noopener">Открыть в Figma</a>` : ''}${t.link || figmaOf(t) ? '' : '<span class="dim">или перетащите в карточку</span>'}</div>
@@ -1098,7 +1101,7 @@ const lastDay = (m) => addD(addM(m, 1) + '-01', -1);
 const nowM = () => today().slice(0, 7);
 const mOpts = (cur, back = 3, fwd = 12) => { const L = months(addM(nowM(), -back), addM(nowM(), fwd)); if (cur && !L.includes(cur)) L.push(cur); return L.sort().map((m) => [m, mName(m)]); };
 
-/* ---------- расчёты: те же правила, что в таблице ---------- */
+/* ---------- расчёты: те же правила, что в таблице, только месяц плана берётся из срока (planOf) ---------- */
 const inAcc = (t) => !t.report || t.report === 'Включить';
 const mon = (d) => (d || '').slice(0, 7);
 const acc = () => S.tasks.filter(inAcc);
@@ -1144,7 +1147,7 @@ function launch(t) {
     title: 'Запустить задачу', text: t.title, ok: 'Запустить', fields: [
       { k: 'designer', l: 'Дизайнер', type: 'select', opts: DESIGNERS, val: t.designer, req: true, msg: 'Выберите дизайнера' },
       ...(canPrio() ? [{ k: 'priority', l: 'Приоритет', type: 'seg', opts: PRIOS, val: t.priority, req: true, msg: 'Выберите приоритет' }] : []),
-      [{ k: 'planMonth', l: 'Месяц плана', type: 'select', opts: mOpts(t.planMonth), val: t.planMonth || nowM(), empty: 'Не указан' }, { k: 'deadline', l: 'Срок', type: 'date', val: t.deadline }]],
+      { k: 'deadline', l: 'Срок', type: 'date', val: t.deadline }],
     done: (v) => commit(() => {
       if (t.deadline && v.deadline !== t.deadline) t.origDeadline = t.origDeadline || t.deadline;
       if (v.designer !== t.designer || !t.assigned) t.assigned = today();
@@ -1178,7 +1181,6 @@ const KINDS = {
   nosub: ['Нет даты сдачи', 'Ждёт приёмки, а дата первой сдачи не указана', (t) => inp(t, 'submitted', 'date', 'Первая сдача')],
   nodes: ['Нет дизайнера', 'Дизайнер не назначен', (t) => ctl(t, 'designer', DESIGNERS, 'Выберите дизайнера', 'Дизайнер')],
   nodue: ['Нет срока', 'Срок не указан', (t) => inp(t, 'deadline', 'date', 'Срок')],
-  noplan: ['Нет месяца плана', 'Месяц плана не указан', (t) => ctl(t, 'planMonth', mOpts(t.planMonth), 'Выберите месяц', 'Месяц плана')],
   nosize: ['Нет сложности', 'Сложность не оценена', (t) => ctl(t, 'size', DATA.lists.sizes, 'Выберите сложность', 'Сложность')],
   who: ['Не выбран принимающий', 'Не указано, кто примет работу', (t) => ctl(t, 'acceptor', PEOPLE.filter((p) => p !== t.designer), 'Выберите человека', 'Кто принимает')],
   nostart: ['Нет даты начала', 'Работа идёт, а дата начала не указана', (t) => inp(t, 'started', 'date', 'Начало работы')],
@@ -1196,7 +1198,7 @@ function findProblem(t) {
   if (t.status === 'Сделано') return !t.accepted ? 'noacc' : isP(t) && stages(t).some((s) => s.status !== 'Сделано') ? 'stagesopen' : !isP(t) && t.mockups == null ? 'mockups' : !t.link && !pics(t).length ? 'link' : !isP(t) && t.rounds == null ? 'rounds' : '';
   if (t.status === 'Бэклог') return t.deadline || t.assigned ? 'idea' : '';
   if (t.status === 'Согласование') return !t.acceptor ? 'judge' : !t.submitted ? 'nosub' : t.accepted ? 'accepted' : '';
-  return !t.designer ? 'nodes' : !t.priority ? 'prio' : t.accepted ? 'accepted' : !t.deadline ? 'nodue' : !t.planMonth ? 'noplan' : !t.size ? 'nosize' : !t.acceptor ? 'who' : ['В работе', 'Переделка'].includes(t.status) && !t.started ? 'nostart' : '';
+  return !t.designer ? 'nodes' : !t.priority ? 'prio' : t.accepted ? 'accepted' : !t.deadline ? 'nodue' : !t.size ? 'nosize' : !t.acceptor ? 'who' : ['В работе', 'Переделка'].includes(t.status) && !t.started ? 'nostart' : '';
 }
 function problem(t) { if (t.status === 'Отменено' || t.report === 'Исключить') return null; const k = findProblem(t); return k ? { key: k, msg: KINDS[k][1], fix: KINDS[k][2] } : null; }
 
@@ -1217,7 +1219,7 @@ function calMonth(m) {
 function span(t) {
   if (t.status === 'Отменено') return null;
   if (t.status === 'Бэклог') return t.deadline ? { a: '', b: '', due: t.deadline, end: t.deadline, from: t.deadline } : null;
-  const plan = t.planMonth && t.planMonth + '-01', a = t.started || t.assigned || plan || '', T = today();
+  const plan = !t.deadline && t.planMonth && t.planMonth + '-01', a = t.started || t.assigned || plan || '', T = today();
   if (!a) return t.deadline ? { a: '', b: '', due: t.deadline, from: t.deadline, end: t.deadline, tail: late(t) } : null;
   let b = closed(t) ? t.accepted || t.resubmitted || t.submitted || a : t.deadline || (a === plan && !t.started && !t.assigned ? lastDay(t.planMonth) : T);
   if (b < a) b = a;
@@ -1240,14 +1242,14 @@ function overview() {
   const { from, to } = S.period, M = months(from, to), O = openNow();
   const now = [['Не закончены', O], ['Просрочены', O.filter(late), 1], ['На согласовании', O.filter((t) => t.status === 'Согласование')], ['Срочные', O.filter((t) => t.priority === 'Срочно'), 1], ['Без срока', O.filter((t) => !t.deadline)], ['Бэклог', O.filter((t) => t.status === 'Бэклог')]];
   const T = (m) => doneIn(m).filter((t) => !isP(t)), P = (m) => doneIn(m).filter(isP), sub = (m) => acc().filter((t) => mon(t.submitted) === m && t.status !== 'Отменено'), over = (m) => O.filter((t) => late(t) && mon(t.deadline) === m);
-  const planned = (m) => acc().filter((t) => t.planMonth === m && t.status !== 'Отменено');
+  const planned = (m) => acc().filter((t) => planOf(t) === m && t.status !== 'Отменено');
   const v = (x) => (x == null || x === '' ? '' : String(x)), a = (x) => (x ? `<span title="Посчитано по ${x.n} ${plural(x.n, 'задаче', 'задачам', 'задачам')}">${f1(x.v)}</span>` : '');
   const past = (f) => (m) => (m > nowM() ? '' : f(m)), c = (f, name, hot) => past((m) => cnt(f(m), `${name}, ${mName(m).toLowerCase()}`, hot));
   const okT = (m) => sub(m).filter((t) => t.deadline && t.submitted <= t.deadline), badT = (m) => sub(m).filter((t) => t.deadline && t.submitted > t.deadline);
   const G = [
     ['Макеты', '', [['Цель', (m) => v(goal(m, 'mockups'))], ['Запланировано в задачах', (m) => v(sum(notP(planned(m)), 'mockupsPlan'))], ['Принято', past((m) => v(sum(T(m), 'mockups')))], ['Факт минус цель', past((m) => { const f = sum(T(m), 'mockups'), g = goal(m, 'mockups'); return f == null || g == null ? '' : f - g > 0 ? `+${f - g}` : `${f - g}`.replace('-', '−'); })], ['Выполнение плана', past((m) => pct(sum(T(m), 'mockups'), goal(m, 'mockups')))], ['Задачи без числа макетов', c((m) => T(m).filter((t) => t.mockups == null), 'Не указано число макетов')]]],
     ['Проекты', 'без учёта этапов', [['Цель', (m) => v(goal(m, 'projects'))], ['Запланировано', (m) => cnt(planned(m).filter(isP), `Проекты в плане, ${mName(m).toLowerCase()}`)], ['Принято', c(P, 'Принятые проекты')], ['Выполнение плана', past((m) => pct(P(m).length, goal(m, 'projects')))]]],
-    ['Задачи и этапы', 'без проектов', [['Цель', (m) => v(goal(m, 'tasks'))], ['Запланировано', (m) => cnt(planned(m).filter((t) => !isP(t)), `Задачи в плане, ${mName(m).toLowerCase()}`)], ['Принято', c(T, 'Принятые задачи')], ['Выполнение плана', past((m) => pct(T(m).length, goal(m, 'tasks')))], ['Приняты без месяца плана', c((m) => T(m).filter((t) => !t.planMonth), 'Без месяца плана')], ['Приняты из плана других месяцев', c((m) => T(m).filter((t) => t.planMonth && t.planMonth !== m), 'Из плана других месяцев')]]],
+    ['Задачи и этапы', 'без проектов', [['Цель', (m) => v(goal(m, 'tasks'))], ['Запланировано', (m) => cnt(planned(m).filter((t) => !isP(t)), `Задачи в плане, ${mName(m).toLowerCase()}`)], ['Принято', c(T, 'Принятые задачи')], ['Выполнение плана', past((m) => pct(T(m).length, goal(m, 'tasks')))], ['Приняты без срока и месяца плана', c((m) => T(m).filter((t) => !planOf(t)), 'Без срока и месяца плана')], ['Приняты из плана других месяцев', c((m) => T(m).filter((t) => planOf(t) && planOf(t) !== m), 'Из плана других месяцев')]]],
     ['Сроки', 'открытые по месяцу срока, сданные по месяцу первой сдачи', [['Открыты, срок прошёл', c(over, 'Открыты, срок прошёл', 1)], ['Из них ждут согласования', c((m) => over(m).filter((t) => t.status === 'Согласование'), 'Срок прошёл, ждут согласования')], ['Сданы вовремя', c(okT, 'Сданы вовремя')], ['Сданы позже срока', c(badT, 'Сданы позже срока')], ['Доля сданных вовремя', past((m) => pct(okT(m).length, okT(m).length + badT(m).length))], ['Сданы, срока не было', c((m) => sub(m).filter((t) => !t.deadline), 'Сданы без срока')], ['Дней от начала до сдачи', past((m) => a(avg(T(m), 'started', 'submitted')))], ['Дней от начала до приёмки', past((m) => a(avg(T(m), 'started', 'accepted')))], ['Проект до приёмки, дней', past((m) => a(avg(P(m), 'started', 'accepted')))]]],
     ['Сложность и правки', 'принятые задачи и этапы', [...DATA.lists.sizes.map((s) => [s, c((m) => T(m).filter((t) => t.size === s), s)]), ['Без оценки', c((m) => T(m).filter((t) => !t.size), 'Без оценки сложности')], ['Раундов правок', past((m) => v(sum(T(m), 'rounds')))], ['Не указаны правки', c((m) => T(m).filter((t) => t.rounds == null), 'Не указаны правки')]]],
     ['Средний цикл по типам', 'дней от начала до приёмки', [...TYPES.map((y) => [y, past((m) => a(avg(T(m).filter((t) => t.type === y), 'started', 'accepted')))])]],
@@ -1260,9 +1262,9 @@ function overview() {
 function planTab() {
   const Y = UI.year || nowM().slice(0, 4), M = months(`${Y}-01`, `${Y}-12`), ys = [...new Set([nowM().slice(0, 4), String(+nowM().slice(0, 4) + 1), String(+nowM().slice(0, 4) - 1), ...Object.keys(S.plan).map((m) => m.slice(0, 4))])].sort();
   const g = (m, k, l) => `<td><input type="number" min="0" step="1" inputmode="numeric" data-plan="${k}" data-m="${m}" value="${goal(m, k) ?? ''}" aria-label="${l}, ${mName(m)}"></td>`;
-  return `<div class="filters"><div class="seg" role="group" aria-label="Год">${ys.map((y) => `<button data-act="ui" data-k="year" data-v="${y}" aria-pressed="${y === Y}">${y}</button>`).join('')}</div><span class="dim">Впишите цели месяца. Факт считается по принятым работам.</span></div>
+  return `<div class="filters"><div class="seg" role="group" aria-label="Год">${ys.map((y) => `<button data-act="ui" data-k="year" data-v="${y}" aria-pressed="${y === Y}">${y}</button>`).join('')}</div><span class="dim">Впишите цели месяца. В план задачи попадают по сроку, факт считается по принятым работам.</span></div>
     <div class="scroll" tabindex="0" role="region" aria-label="План по месяцам"><table class="rep plan"><thead><tr><th rowspan="2">Месяц</th><th colspan="4" class="g">Макеты</th><th colspan="4" class="g">Проекты</th><th colspan="4" class="g">Задачи и этапы</th><th rowspan="2" class="g">Комментарий</th></tr><tr>${'<th class="g">Цель</th><th>В плане</th><th>Принято</th><th>Готово</th>'.repeat(3)}</tr></thead><tbody>${M.map((m) => {
-    const D = doneIn(m), P = acc().filter((t) => t.planMonth === m && t.status !== 'Отменено'), fut = m > nowM(), nm = mName(m).toLowerCase();
+    const D = doneIn(m), P = acc().filter((t) => planOf(t) === m && t.status !== 'Отменено'), fut = m > nowM(), nm = mName(m).toLowerCase();
     const three = (k, l, plan, fact, n) => g(m, k, l) + `<td>${plan}</td><td>${fut ? '' : fact}</td><td>${fut ? '' : pct(n, goal(m, k))}</td>`;
     const t = D.filter((x) => !isP(x)), p = D.filter(isP), mk = sum(t, 'mockups');
     return `<tr${m === nowM() ? ' class="cur"' : ''}><th scope="row">${mName(m).split(' ')[0]}</th>${three('mockups', 'Цель по макетам', sum(notP(P), 'mockupsPlan') ?? '', mk ?? '', mk)}${three('projects', 'Цель по проектам', cnt(P.filter(isP), `Проекты в плане, ${nm}`), cnt(p, `Принятые проекты, ${nm}`), p.length)}${three('tasks', 'Цель по задачам', cnt(P.filter((x) => !isP(x)), `Задачи в плане, ${nm}`), cnt(t, `Принятые задачи, ${nm}`), t.length)}<td><input class="note" data-plan="note" data-m="${m}" value="${esc(S.plan[m]?.note || '')}" aria-label="Комментарий, ${mName(m)}"></td></tr>`;
@@ -1294,7 +1296,7 @@ const MEMO = [
   ['Хане', [
     ['Разбор', 'Назначьте дизайнера, приоритет и срок. Новые задачи без приоритета сами попадают в «Разбор».'],
     ['Перенос срока', 'Меняйте срок в карточке. Приложение спросит причину и запомнит исходную дату.'],
-    ['План на месяц', 'Укажите у задачи месяц плана. Задача на будущий месяц появится в очереди, когда он наступит, срочная появится сразу.'],
+    ['План на месяц', 'Поставьте задаче срок, и она сама попадёт в план этого месяца. Если срока пока нет, выберите месяц в карточке: задача появится в очереди, когда он наступит, а срочная сразу.'],
     ['Раз в неделю', 'Пройдите просроченные и зависшие на согласовании. В конце месяца сверьте план и факт в «Отчёте».'],
   ]],
   ['Кто ставит задачи', [
@@ -1307,7 +1309,7 @@ const MEMO = [
     ['Вернуть на правки', 'Выберите причину и напишите, что поправить. Раунд добавится сам.'],
   ]],
   ['Как считаются цифры', [
-    ['План и факт', 'План берётся по месяцу плана, факт по дате приёмки. Процент виден, когда задана цель. Проекты и задачи считаются отдельно.'],
+    ['План и факт', 'В план задача попадает по сроку, а пока срока нет, по месяцу плана. Факт считается по дате приёмки. Процент виден, когда задана цель. Проекты и задачи считаются отдельно.'],
     ['Сроки', 'Просроченные стоят в месяце срока, сданные в месяце первой сдачи. «Вовремя» считается среди тех, у кого срок был.'],
     ['Длительность', 'Считаются календарные дни от начала работы, день начала равен нулю.'],
     ['Что не входит', 'Карточки с учётом «Сначала проверить» и «Не учитывать» остаются в задачах, но в отчёт не попадают.'],
