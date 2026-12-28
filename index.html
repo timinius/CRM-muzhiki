@@ -294,7 +294,16 @@ fieldset { border: 0; }
 .nowrow b { display: block; font: 400 44px/1 var(--display); padding-top: 6px; }
 .nowrow .cnt { font: inherit; text-underline-offset: 6px; }
 .plan td, .plan th { padding: 6px 7px; }
-.plan th:first-child { min-width: 108px; }
+.plan th:first-child { min-width: 148px; }
+.rep.plan thead tr + tr th:first-child { min-width: 0; max-width: none; position: static; padding-left: 7px; }
+.mtog { display: inline-flex; align-items: center; gap: 5px; min-height: 34px; padding-left: 21px; font-weight: 500; }
+button.mtog { padding-left: 0; }
+.mtog svg { width: 16px; height: 16px; color: var(--dim); }
+.mtog[aria-expanded="true"] svg { transform: rotate(90deg); }
+.plan .sub th, .plan .sub td { padding-top: 3px; padding-bottom: 5px; border-bottom: 0; font-size: 14px; }
+.plan .sub th:first-child { padding-left: 27px; font-weight: 400; color: var(--dim); white-space: nowrap; }
+.plan tr:not(.sub):has(+ .sub) > * { border-bottom: 0; }
+.plan .sub:not(:has(+ .sub)) > * { border-bottom: 1px solid var(--line); padding-bottom: 14px; }
 .plan .g { border-left: 1px solid var(--line); text-align: left; }
 .plan thead tr:first-child th { border-bottom: 0; font-weight: 700; font-size: 15px; color: var(--text); }
 .plan input { width: 62px; min-height: 34px; padding: 5px 8px; text-align: right; background: var(--panel); }
@@ -415,7 +424,9 @@ i.over { background: var(--alert); }
   .main { padding: 20px 16px 110px; }
   .rep th:first-child { min-width: 148px; max-width: 176px; font-size: 14px; }
   .rep th, .rep td { padding: 9px 9px; }
-  .plan th:first-child { min-width: 88px; }
+  .plan th:first-child { min-width: 128px; }
+  .plan .sub th, .plan .sub td { font-size: 13px; }
+  .plan .sub th:first-child { font-size: 13px; }
   .arch th:first-child { min-width: 190px; }
   .rep .gh small { display: block; margin: 0; }
   .rep .gh th { max-width: none; }
@@ -564,7 +575,7 @@ function load() {
 }
 const sync = () => { ({ designers: DESIGNERS, people: PEOPLE, types: TYPES, subtypes: SUBTYPES, reasons: REASONS } = S.lists); };
 const save = () => { if (CLOUD) { push(); return; } try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* то же */ } };
-const UI = { screen: '', cm: '', designer: '', cal: 'month', cd: '', rep: 'sum', help: 'memo', kind: '', kd: '', tq: '', fp: '', quick: '', pick: null, year: '', dates: false, more: false, view: 'board', q: '', fd: '', ft: '', allDone: false, tri: 'all', folder: '', pq: '', allPics: '', open: null, photo: null };
+const UI = { screen: '', cm: '', designer: '', cal: 'month', cd: '', rep: 'sum', help: 'memo', kind: '', kd: '', tq: '', fp: '', quick: '', pick: null, year: '', shut: {}, dates: false, more: false, view: 'board', q: '', fd: '', ft: '', allDone: false, tri: 'all', folder: '', pq: '', allPics: '', open: null, photo: null };
 const byId = (id) => S.tasks.find((t) => t.id === id);
 const isLead = () => S.me === LEAD;
 const isDes = () => DESIGNERS.includes(S.me);
@@ -1259,15 +1270,23 @@ function overview() {
     <div class="filters"><label class="inl">С <select data-p="from">${opts(mOpts(from, 24, 12), from)}</select></label><label class="inl">по <select data-p="to">${opts(mOpts(to, 24, 12), to)}</select></label></div>
     <div class="scroll" tabindex="0" role="region" aria-label="Показатели по месяцам"><table class="rep"><thead><tr><th>Показатель</th>${M.map((m) => `<th${m === nowM() ? ' class="cur"' : ''}>${mShort(m)}</th>`).join('')}</tr></thead>${G.map(([h, note, R]) => `<tbody><tr class="gh"><th colspan="${M.length + 1}" scope="rowgroup"><span>${h}${note ? `<small>${note}</small>` : ''}</span></th></tr>${R.map(([l, f]) => `<tr><th scope="row">${esc(l)}</th>${M.map((m) => `<td${m === nowM() ? ' class="cur"' : ''}>${f(m)}</td>`).join('')}</tr>`).join('')}</tbody>`).join('')}</table></div>`;
 }
+// открыты прошлый месяц, текущий и будущие: старые мешали бы долистать до нужного
+const shutM = (m) => UI.shut[m] ?? m < addM(nowM(), -1);
+// под месяцем те же числа по приоритетам: пять строк в сумме всегда дают строку месяца
+const prioRows = (P, D, fut, nm, cur) => [...PRIOS, ''].map((p) => {
+  const mine = (t) => (PRIOS.includes(t.priority) ? t.priority : '') === p, a = P.filter(mine), b = D.filter(mine), l = p || 'Без приоритета';
+  const two = (plan, fact) => `<td></td><td>${plan}</td><td>${fut ? '' : fact}</td><td></td>`;
+  return `<tr class="sub${cur ? ' cur' : ''}"><th scope="row">${l}</th>${two(sum(notP(a), 'mockupsPlan') ?? '', sum(notP(b), 'mockups') ?? '')}${two(cnt(notP(a), `${l}, задачи в плане, ${nm}`), cnt(notP(b), `${l}, принятые задачи, ${nm}`))}${two(cnt(a.filter(isP), `${l}, проекты в плане, ${nm}`), cnt(b.filter(isP), `${l}, принятые проекты, ${nm}`))}<td></td></tr>`;
+}).join('');
 function planTab() {
   const Y = UI.year || nowM().slice(0, 4), M = months(`${Y}-01`, `${Y}-12`), ys = [...new Set([nowM().slice(0, 4), String(+nowM().slice(0, 4) + 1), String(+nowM().slice(0, 4) - 1), ...Object.keys(S.plan).map((m) => m.slice(0, 4))])].sort();
   const g = (m, k, l) => `<td><input type="number" min="0" step="1" inputmode="numeric" data-plan="${k}" data-m="${m}" value="${goal(m, k) ?? ''}" aria-label="${l}, ${mName(m)}"></td>`;
   return `<div class="filters"><div class="seg" role="group" aria-label="Год">${ys.map((y) => `<button data-act="ui" data-k="year" data-v="${y}" aria-pressed="${y === Y}">${y}</button>`).join('')}</div><span class="dim">Впишите цели месяца. В план задачи попадают по сроку, факт считается по принятым работам.</span></div>
-    <div class="scroll" tabindex="0" role="region" aria-label="План по месяцам"><table class="rep plan"><thead><tr><th rowspan="2">Месяц</th><th colspan="4" class="g">Макеты</th><th colspan="4" class="g">Проекты</th><th colspan="4" class="g">Задачи и этапы</th><th rowspan="2" class="g">Комментарий</th></tr><tr>${'<th class="g">Цель</th><th>В плане</th><th>Принято</th><th>Готово</th>'.repeat(3)}</tr></thead><tbody>${M.map((m) => {
-    const D = doneIn(m), P = acc().filter((t) => planOf(t) === m && t.status !== 'Отменено'), fut = m > nowM(), nm = mName(m).toLowerCase();
+    <div class="scroll" tabindex="0" role="region" aria-label="План по месяцам"><table class="rep plan"><thead><tr><th rowspan="2">Месяц</th><th colspan="4" class="g">Макеты</th><th colspan="4" class="g">Задачи и этапы</th><th colspan="4" class="g">Проекты</th><th rowspan="2" class="g">Комментарий</th></tr><tr>${'<th class="g">Цель</th><th>В плане</th><th>Принято</th><th>Готово</th>'.repeat(3)}</tr></thead><tbody>${M.map((m) => {
+    const D = doneIn(m), P = acc().filter((t) => planOf(t) === m && t.status !== 'Отменено'), fut = m > nowM(), cur = m === nowM(), nm = mName(m).toLowerCase(), name = mName(m).split(' ')[0], some = P.length + D.length > 0, open = some && !shutM(m);
     const three = (k, l, plan, fact, n) => g(m, k, l) + `<td>${plan}</td><td>${fut ? '' : fact}</td><td>${fut ? '' : pct(n, goal(m, k))}</td>`;
-    const t = D.filter((x) => !isP(x)), p = D.filter(isP), mk = sum(t, 'mockups');
-    return `<tr${m === nowM() ? ' class="cur"' : ''}><th scope="row">${mName(m).split(' ')[0]}</th>${three('mockups', 'Цель по макетам', sum(notP(P), 'mockupsPlan') ?? '', mk ?? '', mk)}${three('projects', 'Цель по проектам', cnt(P.filter(isP), `Проекты в плане, ${nm}`), cnt(p, `Принятые проекты, ${nm}`), p.length)}${three('tasks', 'Цель по задачам', cnt(P.filter((x) => !isP(x)), `Задачи в плане, ${nm}`), cnt(t, `Принятые задачи, ${nm}`), t.length)}<td><input class="note" data-plan="note" data-m="${m}" value="${esc(S.plan[m]?.note || '')}" aria-label="Комментарий, ${mName(m)}"></td></tr>`;
+    const t = notP(D), p = D.filter(isP), mk = sum(t, 'mockups');
+    return `<tr${cur ? ' class="cur"' : ''}><th scope="row">${some ? `<button class="mtog" data-act="planm" data-m="${m}" aria-expanded="${open}" title="${open ? 'Скрыть' : 'Показать'} приоритеты">${ico('<path d="M7 5l5 5-5 5"/>')}${name}</button>` : `<span class="mtog">${name}</span>`}</th>${three('mockups', 'Цель по макетам', sum(notP(P), 'mockupsPlan') ?? '', mk ?? '', mk)}${three('tasks', 'Цель по задачам', cnt(notP(P), `Задачи в плане, ${nm}`), cnt(t, `Принятые задачи, ${nm}`), t.length)}${three('projects', 'Цель по проектам', cnt(P.filter(isP), `Проекты в плане, ${nm}`), cnt(p, `Принятые проекты, ${nm}`), p.length)}<td><input class="note" data-plan="note" data-m="${m}" value="${esc(S.plan[m]?.note || '')}" aria-label="Комментарий, ${mName(m)}"></td></tr>${open ? prioRows(P, D, fut, nm, cur) : ''}`;
   }).join('')}</tbody></table></div>`;
 }
 function teamTab() {
@@ -1310,6 +1329,7 @@ const MEMO = [
   ]],
   ['Как считаются цифры', [
     ['План и факт', 'В план задача попадает по сроку, а пока срока нет, по месяцу плана. Факт считается по дате приёмки. Процент виден, когда задана цель. Проекты и задачи считаются отдельно.'],
+    ['План по приоритетам', 'В «Плане» под месяцем те же числа разложены по приоритетам, которые стоят у задач сейчас. Нажмите на число, чтобы увидеть задачи, на название месяца, чтобы свернуть или открыть строки.'],
     ['Сроки', 'Просроченные стоят в месяце срока, сданные в месяце первой сдачи. «Вовремя» считается среди тех, у кого срок был.'],
     ['Длительность', 'Считаются календарные дни от начала работы, день начала равен нулю.'],
     ['Что не входит', 'Карточки с учётом «Сначала проверить» и «Не учитывать» остаются в задачах, но в отчёт не попадают.'],
@@ -1366,6 +1386,7 @@ function addToList(f) {
 }
 Object.assign(ACT, {
   opendates: (e) => { UI.dates = true; ACT.open(e); $('#dates')?.scrollIntoView(); },
+  planm: (e) => { const m = e.dataset.m; UI.shut[m] = !shutM(m); render(); },
   calm: (e) => { UI.cm = e.dataset.v === '0' ? nowM() : addM(UI.cm, +e.dataset.v); render(); },
   nodue: () => ACT.goPick({ title: 'Открытые задачи без срока', ids: acc().filter((t) => !closed(t) && !t.deadline && t.status !== 'Бэклог' && byDes(t)).map((t) => t.id) }),
   cell: (e) => ACT.goPick(PICKS[e.dataset.i]),
