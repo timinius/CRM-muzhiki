@@ -15,7 +15,7 @@
 :root {
   --bg: #0B0B0B; --rail: #000; --panel: #161616; --panel2: #222; --hover: #1D1D1D;
   --line: #2C2C2C; --line2: #444; --text: #EBEBEB; --dim: #9C9C9C;
-  --alert: #FF5A64; --alert-bg: #E30016; --act: #FFF; --act-text: #000; --act-hover: #D6D6D6;
+  --alert: #FF5A64; --alert-bg: #E30016; --hot: #3B0A10; --hot-line: #E30016; --act: #FFF; --act-text: #000; --act-hover: #D6D6D6;
   --display: BebasNeue, "Bebas Neue", "Arial Narrow", sans-serif;
   --sans: Formular, "Segoe UI", Arial, sans-serif;
   color-scheme: dark;
@@ -23,7 +23,7 @@
 [data-theme="light"] {
   --bg: #EDEDED; --panel: #FFF; --panel2: #E4E4E4; --hover: #F6F6F6;
   --line: #DADADA; --line2: #A8A8A8; --text: #111; --dim: #626262;
-  --alert: #C80014; --act: #0B0B0B; --act-text: #FFF; --act-hover: #333;
+  --alert: #C80014; --hot: #FFE1E3; --hot-line: #E30016; --act: #0B0B0B; --act-text: #FFF; --act-hover: #333;
   color-scheme: light;
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -46,14 +46,14 @@ img, svg, canvas { display: block; }
 .rail { background: var(--rail); color: #EBEBEB; position: sticky; top: 0; height: 100vh; height: 100dvh; display: flex; flex-direction: column; padding: 22px 14px 16px; color-scheme: dark; }
 .logo { width: 148px; margin: 0 8px 28px; }
 .logo svg { width: 100%; height: auto; }
-.nav { display: grid; gap: 2px; }
+.nav { display: grid; gap: 2px; min-height: 0; overflow-y: auto; scrollbar-width: none; }
 .nav a { display: flex; align-items: center; gap: 11px; padding: 10px; border-radius: 4px; text-decoration: none; color: #ABABAB; font-weight: 500; }
 .nav a:hover { color: #FFF; }
 .nav a[aria-current] { background: #262626; color: #FFF; }
 .nav svg { width: 19px; height: 19px; flex: none; }
 .nav b { margin-left: auto; font-weight: 500; font-size: 13px; color: #9C9C9C; }
 .nav b.hot { background: #E30016; color: #FFF; padding: 1px 7px; border-radius: 9px; }
-.who { margin-top: auto; padding: 14px 8px 0; border-top: 1px solid #262626; display: grid; gap: 8px; }
+.who { margin-top: auto; padding: 14px 8px 0; flex: none; border-top: 1px solid #262626; display: grid; gap: 8px; }
 .who label { font-size: 13px; color: #9C9C9C; }
 .who select { width: 100%; background-color: #1B1B1B; color: #FFF; border-color: #333; }
 [data-theme="light"] .who select { background-color: #1B1B1B; border-color: #333; }
@@ -89,6 +89,10 @@ input:disabled, select:disabled { opacity: .55; }
 .seg button { padding: 5px 12px; border-radius: 3px; font-size: 14px; font-weight: 500; color: var(--dim); min-height: 30px; }
 .seg button:hover { color: var(--text); }
 .seg button[aria-pressed="true"] { background: var(--act); color: var(--act-text); }
+.seg button[data-v="hot"][aria-pressed="true"], .prio button[data-v="Срочно"][aria-pressed="true"] { background: var(--alert-bg); color: #FFF; }
+/* срочная задача: красная подложка и плашка, больше нигде красного фона нет */
+.hotmark { display: inline-block; justify-self: start; background: var(--alert-bg); color: #FFF; border-radius: 3px; padding: 1px 8px; font-size: 13px; font-weight: 700; line-height: 1.5; }
+.btn svg { width: 15px; height: 15px; flex: none; margin-left: -3px; }
 .filters { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; align-items: center; }
 .filters input, .filters select { width: auto; background-color: var(--panel); }
 .filters input[type="search"] { flex: 1 1 220px; max-width: 340px; }
@@ -102,6 +106,7 @@ input:disabled, select:disabled { opacity: .55; }
 .first h2 button:hover { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 6px; }
 .first .facts { display: flex; flex-wrap: wrap; gap: 4px 26px; color: #C9C9C9; margin-bottom: 24px; }
 .first .facts .alert { color: #FF7079; }
+.first .quote { max-width: 70ch; margin-bottom: 14px; border-color: #FFF; }
 .first .acts { margin-top: auto; display: flex; flex-wrap: wrap; gap: 10px; }
 .first .btn { border-color: #6B6B6B; background: #000; }
 .first .btn:hover { border-color: #FFF; }
@@ -118,6 +123,8 @@ input:disabled, select:disabled { opacity: .55; }
 .row .t button:hover { text-decoration: underline; text-underline-offset: 3px; }
 .row small { display: block; font-size: 13px; color: var(--dim); }
 .row small.alert { color: var(--alert); }
+.row.hot { background: var(--hot); box-shadow: inset 4px 0 0 var(--hot-line); }
+.fin { --cols: minmax(0, 1fr) 110px 150px 170px; }
 .row .end { justify-self: end; display: flex; gap: 8px; }
 .queue select { min-height: 34px; padding-top: 5px; padding-bottom: 5px; font-size: 14px; background-color: var(--panel); }
 .rowhead { display: grid; grid-template-columns: var(--cols); gap: 16px; padding: 0 6px 8px; font-size: 13px; color: var(--dim); }
@@ -140,6 +147,7 @@ input:disabled, select:disabled { opacity: .55; }
 .load td.alert { color: var(--alert); }
 .load tbody th { font-weight: 500; }
 .decide { --cols: minmax(0, 1fr) 150px 326px 148px; }
+.decide .prio button { padding-left: 9px; padding-right: 9px; }
 .decide select, .decide input { min-height: 36px; padding-top: 6px; padding-bottom: 6px; font-size: 14px; background-color: var(--panel); }
 
 /* ---- приёмка ---- */
@@ -149,6 +157,7 @@ input:disabled, select:disabled { opacity: .55; }
 .rv .pics button { flex: 1 1 0; min-width: 0; }
 .rv .pics img { width: 100%; height: 100%; object-fit: cover; }
 .rv .pics.none { height: 52px; align-items: center; padding: 0 18px; background: var(--panel2); color: var(--dim); font-size: 14px; }
+.rv.hot { outline: 2px solid var(--hot-line); }
 .rv .body { padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
 .rv h3 { font-size: 17px; line-height: 1.3; font-weight: 700; }
 .rv h3 button { font-weight: inherit; }
@@ -156,7 +165,7 @@ input:disabled, select:disabled { opacity: .55; }
 .rv .acts { margin-top: auto; padding-top: 12px; display: flex; flex-wrap: wrap; gap: 8px; }
 
 /* ---- доска ---- */
-.board { display: grid; grid-auto-flow: column; grid-auto-columns: 264px; gap: 12px; overflow: auto; padding-bottom: 10px; align-items: stretch; scroll-snap-type: x proximity; }
+.board { display: grid; padding-right: 6px; grid-auto-flow: column; grid-auto-columns: minmax(264px, 1fr); gap: 12px; overflow: auto; padding-bottom: 10px; align-items: stretch; scroll-snap-type: x proximity; }
 .bwrap { position: relative; }
 .main:has(.board) { padding-bottom: 20px; }
 .bnav { position: absolute; z-index: 3; top: 50%; width: 44px; height: 44px; margin-top: -22px; border-radius: 50%; display: grid; place-items: center; background: var(--act); color: var(--act-text); box-shadow: 0 4px 18px rgba(0, 0, 0, .45); }
@@ -171,6 +180,9 @@ input:disabled, select:disabled { opacity: .55; }
 .card { background: var(--panel); border-radius: 4px; padding: 11px 13px 12px; cursor: grab; display: grid; gap: 8px; border: 1px solid transparent; }
 .card:hover { border-color: var(--line2); }
 .card.drag { opacity: .35; }
+.card.hot { background: var(--hot); border-color: var(--hot-line); }
+.card .ofp { color: var(--dim); font-size: 13px; line-height: 1.3; margin-top: -3px; overflow-wrap: anywhere; }
+.card.hot .ofp, .card.hot footer, .row.hot small { color: color-mix(in srgb, var(--text) 78%, transparent); }
 .card > button { font-weight: 500; line-height: 1.35; overflow-wrap: anywhere; }
 .card img { width: 100%; height: 92px; object-fit: cover; border-radius: 2px; }
 .card footer { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--dim); }
@@ -179,23 +191,39 @@ input:disabled, select:disabled { opacity: .55; }
 .more { padding: 8px 2px; color: var(--dim); font-size: 14px; }
 .more:hover { color: var(--text); }
 
-/* ---- проекты ---- */
-.proj { border-top: 1px solid var(--line); padding: 20px 6px; display: grid; grid-template-columns: minmax(0, 1fr) 92px; gap: 4px 24px; }
-.proj h3 { font-size: 19px; line-height: 1.3; }
-.proj h3 button { font-weight: 700; }
-.proj h3 button:hover { text-decoration: underline; text-underline-offset: 3px; }
-.proj .pct { font: 700 40px/1 var(--display); text-align: right; grid-row: span 2; padding-top: 2px; }
-.steps { grid-column: 1 / -1; display: flex; gap: 3px; margin: 10px 0 6px; }
-.steps i { flex: 1; height: 6px; background: var(--panel2); }
-.steps i.d { background: var(--text); }
-.steps i.w { background: var(--line2); }
-.stages { grid-column: 1 / -1; }
-.stages li { display: flex; align-items: center; gap: 10px; padding: 7px 0; }
-.stages li button:hover { text-decoration: underline; text-underline-offset: 3px; }
-.stages li > :last-child { margin-left: auto; color: var(--dim); font-size: 14px; }
+/* ---- проекты: стопка листов, а не карточка задачи ---- */
+.pjs { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 30px 20px; align-items: start; }
+.pj { background: var(--panel); border-radius: 8px; box-shadow: 0 7px 0 -3px var(--panel2), 0 13px 0 -7px var(--line2); display: flex; flex-direction: column; min-height: 190px; }
+.pj h3 { font: 700 30px/1 var(--display); text-transform: uppercase; letter-spacing: -.005em; padding: 22px 22px 0; text-wrap: balance; overflow-wrap: anywhere; }
+.pj .about { padding: 10px 22px 0; color: var(--dim); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.pj.on .about { display: block; white-space: pre-line; }
+.pfoot { margin-top: auto; padding-top: 20px; }
+.pbar { height: 6px; margin: 0 22px; background: var(--panel2); }
+.pbar i { display: block; height: 100%; background: var(--text); }
+.ptog { display: flex; align-items: center; width: 100%; padding: 14px 22px 16px; font-weight: 500; }
+.ptog svg { width: 24px; height: 24px; margin-left: auto; flex: none; transition: transform .16s; }
+.ptog:hover svg { color: var(--dim); }
+.ptog[aria-expanded="true"] svg { transform: rotate(180deg); }
+.pj.end h3 { color: var(--dim); }
+.pin { border-top: 1px solid var(--line); padding: 8px 22px 18px; }
+.pin li { display: flex; gap: 11px; padding: 9px 0; border-bottom: 1px solid var(--line); }
+.pin li .pie { margin-top: 3px; }
+.pin li button { font-weight: 500; overflow-wrap: anywhere; }
+.pin li button:hover { text-decoration: underline; text-underline-offset: 3px; }
+.pin li small { display: block; font-size: 13px; color: var(--dim); }
+.pin li small .alert { color: var(--alert); }
+.pacts { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding-top: 14px; font-size: 14px; }
+
+/* ---- банк идей ---- */
+.ideas { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 0 34px; }
+.idea { border-top: 1px solid var(--line2); padding: 14px 0 26px; display: flex; flex-direction: column; gap: 8px; }
+.idea h3 { font-size: 17px; line-height: 1.3; overflow-wrap: anywhere; }
+.idea p { white-space: pre-line; overflow-wrap: anywhere; }
+.idea footer { margin-top: auto; padding-top: 6px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; font-size: 14px; }
+.idea footer .dim { flex-basis: 100%; }
+
 .addstage { grid-column: 1 / -1; display: flex; gap: 8px; margin-top: 6px; max-width: 520px; }
 .addstage input { background: transparent; }
-.proj .more { justify-self: start; padding-left: 0; }
 
 /* ---- фото ---- */
 .photos { columns: 5 200px; column-gap: 10px; }
@@ -216,9 +244,10 @@ dialog::backdrop { background: rgba(0, 0, 0, .66); }
 .drawer[open] { animation: slide .18s ease-out; }
 @keyframes slide { from { transform: translateX(40px); opacity: 0; } }
 .dwrap { padding: 20px 28px 48px; }
-.dtop { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; color: var(--dim); font-size: 14px; }
+.dtop { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; min-height: 40px; padding-right: 48px; margin-bottom: 14px; color: var(--dim); font-size: 14px; }
 .x { margin-left: auto; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; color: var(--text); }
 .x:hover { background: var(--panel2); }
+.dtop .x { position: absolute; right: 0; top: 0; }
 .dtitle { font-size: 24px; font-weight: 700; line-height: 1.25; border-color: transparent; background: transparent !important; padding: 4px 8px; margin: 0 -8px; width: calc(100% + 16px); min-height: 0; resize: none; field-sizing: content; }
 .path { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin: 18px 0; }
 .path li { border-top: 4px solid var(--panel2); padding-top: 8px; font-size: 14px; color: var(--dim); }
@@ -233,6 +262,16 @@ dialog::backdrop { background: rgba(0, 0, 0, .66); }
 .f.bad input, .f.bad select, .f.bad textarea { border-color: var(--alert); }
 fieldset { border: 0; }
 .dsec { margin: 26px 0 10px; font-size: 16px; font-weight: 700; }
+.dproj { margin: -2px 0 0; }
+.fbox, .fixbox { border-top: 1px solid var(--line); padding-bottom: 6px; }
+.fbox .dsec, .fixbox .dsec { margin-top: 16px; }
+.fixbox { padding-bottom: 18px; }
+.fixbox ol { margin-bottom: 14px; }
+.fixbox li { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 10px; padding: 7px 0; }
+.fixbox li b { font: 700 24px/1 var(--display); color: var(--dim); padding-top: 2px; }
+.fixbox li p { white-space: pre-line; overflow-wrap: anywhere; }
+.fixbox li small { font-size: 13px; color: var(--dim); }
+.fixbox > .dim { margin-bottom: 12px; }
 .strip { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 6px; margin-top: 10px; }
 .strip img { width: 100%; height: 84px; object-fit: cover; border-radius: 3px; }
 .dirnote { margin-top: 8px; font-size: 14px; }
@@ -277,45 +316,33 @@ fieldset { border: 0; }
 .rep th:first-child { text-align: left; position: sticky; left: -6px; background: var(--bg); z-index: 1; padding-left: 6px; min-width: 210px; white-space: normal; }
 .rep thead th { font-size: 13px; color: var(--dim); vertical-align: bottom; }
 .rep tbody th { font-weight: 500; }
-.rep .gh th { padding-top: 26px; font-weight: 700; font-size: 16px; }
-.rep .gh th:first-child { position: static; }
-.rep .gh span { position: sticky; left: 0; display: inline-block; }
 .rep.tm thead th { white-space: normal; }
 .rep.tm th:first-child { min-width: 170px; }
-.rep .gh small { font-size: 13px; font-weight: 400; color: var(--dim); margin-left: 10px; }
 .rep td small { color: var(--dim); }
-.rep td.cur, .rep th.cur, .rep tr.cur td, .rep tr.cur th { background: var(--panel); }
-.rep thead th.cur { color: var(--text); font-weight: 500; }
 .rep td .cnt.alert, .rep td.alert { color: var(--alert); }
 .cnt { text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--line2); text-decoration-thickness: 1px; }
 .cnt:hover { text-decoration-color: currentColor; }
 .nowrow { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); border-bottom: 1px solid var(--line); padding-bottom: 14px; }
-.nowrow li > span { font-size: 14px; color: var(--dim); }
+.nowrow.four { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.nowrow li > span, .nowrow li > small { font-size: 14px; color: var(--dim); }
+.nowrow li > small { display: block; font-size: 13px; padding-top: 4px; }
+.nowrow small .cnt { text-underline-offset: 3px; }
+.nowrow b .alert { color: var(--alert); }
 .nowrow b { display: block; font: 400 44px/1 var(--display); padding-top: 6px; }
 .nowrow .cnt { font: inherit; text-underline-offset: 6px; }
-.plan td, .plan th { padding: 6px 7px; }
-.plan th:first-child { min-width: 148px; }
-.rep.plan thead tr + tr th:first-child { min-width: 0; max-width: none; position: static; padding-left: 7px; }
-.mtog { display: inline-flex; align-items: center; gap: 5px; min-height: 34px; padding-left: 21px; font-weight: 500; }
-button.mtog { padding-left: 0; }
-.mtog svg { width: 16px; height: 16px; color: var(--dim); }
-.mtog[aria-expanded="true"] svg { transform: rotate(90deg); }
-.plan .sub th, .plan .sub td { padding-top: 3px; padding-bottom: 5px; border-bottom: 0; font-size: 14px; }
-.plan .sub th:first-child { padding-left: 27px; font-weight: 400; color: var(--dim); white-space: nowrap; }
-.plan tr:not(.sub):has(+ .sub) > * { border-bottom: 0; }
-.plan .sub:not(:has(+ .sub)) > * { border-bottom: 1px solid var(--line); padding-bottom: 14px; }
-.plan .g { border-left: 1px solid var(--line); text-align: left; }
-.plan thead tr:first-child th { border-bottom: 0; font-weight: 700; font-size: 15px; color: var(--text); }
-.plan input { width: 62px; min-height: 34px; padding: 5px 8px; text-align: right; background: var(--panel); }
-.plan tr.cur input { background: var(--bg); }
-.plan input.note { width: 200px; text-align: left; margin: 0; }
+.rep.tm tr.all > * { font-weight: 700; border-bottom: 0; }
+.rep.tm { max-width: 980px; }
+.foot { font-size: 14px; max-width: 76ch; margin-top: 10px; }
+.monthpick { display: flex; align-items: center; gap: 6px; }
+.monthpick select { width: auto; min-width: 190px; font-weight: 500; background-color: var(--panel); }
+.monthpick .btn { padding: 4px 11px; min-height: 40px; }
+.monthpick .btn svg { margin: 0; }
 .arch th:first-child { min-width: 300px; }
 .arch td { text-align: left; }
 .arch thead th { text-align: left; }
 .arch th small { display: block; font-weight: 400; color: var(--dim); }
 .inl { display: inline-flex; align-items: center; gap: 8px; }
 .inl input { width: 84px; }
-.secsel { width: auto; align-self: center; min-height: 34px; padding-top: 5px; padding-bottom: 5px; }
 .first-sec { margin-top: 0; }
 .note { max-width: 76ch; margin-bottom: 18px; }
 .picked { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-bottom: 18px; font-weight: 500; }
@@ -424,14 +451,18 @@ i.over { background: var(--alert); }
   .main { padding: 20px 16px 110px; }
   .rep th:first-child { min-width: 148px; max-width: 176px; font-size: 14px; }
   .rep th, .rep td { padding: 9px 9px; }
-  .plan th:first-child { min-width: 128px; }
-  .plan .sub th, .plan .sub td { font-size: 13px; }
-  .plan .sub th:first-child { font-size: 13px; }
   .arch th:first-child { min-width: 190px; }
-  .rep .gh small { display: block; margin: 0; }
-  .rep .gh th { max-width: none; }
   .filters .inl { flex: 1 1 140px; min-width: 0; }
-  .nowrow { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 12px; }
+  .nowrow, .nowrow.four { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 12px; }
+  .monthpick { width: 100%; }
+  .monthpick select { flex: 1; min-width: 0; }
+  .rep.tm th:first-child { min-width: 116px; }
+  .rep.tm thead th { min-width: 92px; }
+  .pj h3 { font-size: 27px; }
+  .fin { --cols: minmax(0, 1fr); }
+  .fin .row { gap: 6px; }
+  .fin .opt { display: none; }
+  .fin .end { justify-self: start; }
   .nowrow b { font-size: 38px; }
   .calbar h2 { font-size: 26px; min-width: 0; margin-right: auto; }
   .calbar select { width: 100%; margin: 0; }
@@ -511,14 +542,13 @@ i.over { background: var(--alert); }
 /* CRM отдела маркетинга, прототип. Данные: копия таблицы; изменения живут в браузере (localStorage). */
 'use strict';
 const { DATA, PHOTOS, IMG } = window.CRM, CLOUD = !!window.CRM.CLOUD;
-const KEY = 'muzhiki-crm-2';
+const KEY = 'muzhiki-crm-3';
 const LEAD = DATA.lead || '';
 // справочники живут в S.lists, их меняют на экране «Списки»
-let DESIGNERS, PEOPLE, TYPES, SUBTYPES, REASONS;
-const PRIOS = ['Срочно', 'Высокий', 'Средний', 'Низкий'];
-const STATUSES = ['Бэклог', 'Новая', 'Запланировано', 'В работе', 'Переделка', 'Согласование', 'Нужна информация', 'Заблокировано', 'Сделано', 'Отменено'];
-const ROLES = [['Задача', 'Задача'], ['Подзадача', 'Этап проекта'], ['Проект', 'Проект']];
-const NUMS = ['mockups', 'mockupsPlan', 'rounds'];
+let DESIGNERS, PEOPLE, TYPES, SUBTYPES;
+const HOT = 'Срочно', PRIOS = [HOT, 'Высокий', 'Средний', 'Низкий'];
+const NUMS = ['mockups', 'rounds'];
+const REFS = 'Референсы'; // папка внутри папки задачи: то, что прикладывает постановщик
 
 /* ---------- утилиты ---------- */
 const $ = (s, r = document) => r.querySelector(s);
@@ -540,69 +570,66 @@ const hasFigma = () => !CLOUD || FIG;
 const opts = (list, val, empty) => (empty != null ? `<option value="">${esc(empty)}</option>` : '') + list.map((o) => { const [v, l] = Array.isArray(o) ? o : [o, o]; return `<option value="${esc(v)}"${v === val ? ' selected' : ''}>${esc(l)}</option>`; }).join('');
 
 /* ---------- состояние ---------- */
-// «Сайт», «Нужна информация» и «Сделано» пропали из листа «Списки», здесь они возвращены
-const fresh = () => ({
-  base: DATA.stamp,
-  tasks: DATA.tasks.map((t) => ({ ...t, status: t.status || 'Новая', role: t.role || 'Задача', log: [] })),
-  photos: PHOTOS.map((p) => ({ ...p })), me: DATA.lists.designers[1], theme: 'dark',
-  lists: { types: [...new Set([...DATA.lists.types, 'Сайт'])], subtypes: [...DATA.lists.subtypes], designers: [...DATA.lists.designers], people: [...DATA.lists.people], reasons: [...DATA.lists.reasons], limit: DATA.lists.limit },
-  plan: JSON.parse(JSON.stringify(DATA.plan)),
-  period: { from: addM(today().slice(0, 7), -3), to: addM(today().slice(0, 7), 2), month: today().slice(0, 7) },
-});
-// новая копия таблицы: свежие данные плюс то, что уже поменяли в приложении
-function merge(old) {
-  const f = fresh(), map = {}, own = [];
-  for (const o of old.tasks) {
-    if (!o.log?.length) continue;
-    const i = f.tasks.findIndex((t) => t.id === o.id), made = /^(Задача поставлена|Этап проекта)/.test(o.log[0].text);
-    if (i >= 0 && !made) f.tasks[i] = { ...f.tasks[i], ...o, rounds: o.rounds || f.tasks[i].rounds };
-    else own.push(o);
-  }
-  for (const o of own) { const n = Math.max(0, ...f.tasks.map((t) => +(/^Д-(\d+)$/.exec(t.id)?.[1] || 0))) + 1, id = f.tasks.some((t) => t.id === o.id) ? 'Д-' + String(n).padStart(4, '0') : o.id; map[o.id] = id; f.tasks.push({ ...blank({}), ...o, id, rounds: o.rounds || null }); }
-  for (const o of own) { const t = f.tasks.find((x) => x.id === map[o.id]); if (map[t.project]) t.project = map[t.project]; }
-  return { ...f, ...(old.lists && { lists: old.lists }), ...(old.plan && { plan: { ...f.plan, ...old.plan } }), ...(old.period && { period: old.period }), photos: old.photos.map((p) => ({ ...p, task: map[p.task] || p.task })), me: old.me, theme: old.theme };
-}
+// в таблице статусы остались прежними, здесь они показаны под новыми названиями
+const OLD = { 'Новая': 'Ожидание', 'Запланировано': 'Ожидание', 'Переделка': 'В работе' };
+const isP = (t) => t.role === 'Проект';
+const tidy = (t) => ({ figma: '', ...t, status: OLD[t.status] || t.status || 'Ожидание', role: isP(t) ? 'Проект' : t.project ? 'Подзадача' : 'Задача', log: t.log || [] });
+const fresh = () => {
+  const all = DATA.tasks.map(tidy), idea = (t) => t.status === 'Бэклог' && !isP(t);
+  return {
+    base: DATA.stamp, tasks: all.filter((t) => !idea(t)),
+    ideas: all.filter(idea).map((t) => ({ id: t.id, title: t.title, text: t.brief, author: t.author, d: t.created, type: t.type, designer: t.designer, deadline: t.deadline })),
+    photos: PHOTOS.map((p) => ({ ...p })), me: DATA.lists.designers[1], theme: 'dark',
+    lists: { types: [...new Set([...DATA.lists.types, 'Сайт'])], subtypes: [...DATA.lists.subtypes], designers: [...DATA.lists.designers], people: [...DATA.lists.people], limit: DATA.lists.limit },
+  };
+};
 let S;
 function load() {
   if (CLOUD) return loadCloud();
   S = fresh();
-  try {
-    const k = localStorage.getItem(KEY) ? KEY : Object.keys(localStorage).find((x) => x.startsWith('muzhiki-crm-1:'));
-    const s = k && JSON.parse(localStorage.getItem(k));
-    if (s?.tasks) S = s.base === DATA.stamp ? s : merge(s);
-  } catch { /* хранилище закрыто: работаем без сохранения */ }
+  try { const s = JSON.parse(localStorage.getItem(KEY)); if (s?.tasks && s.base === DATA.stamp) S = s; } catch { /* хранилище закрыто: работаем без сохранения */ }
   sync();
 }
-const sync = () => { ({ designers: DESIGNERS, people: PEOPLE, types: TYPES, subtypes: SUBTYPES, reasons: REASONS } = S.lists); };
+const sync = () => { ({ designers: DESIGNERS, people: PEOPLE, types: TYPES, subtypes: SUBTYPES } = S.lists); };
 const save = () => { if (CLOUD) { push(); return; } try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* то же */ } };
-const UI = { screen: '', cm: '', designer: '', cal: 'month', cd: '', rep: 'sum', help: 'memo', kind: '', kd: '', tq: '', fp: '', quick: '', pick: null, year: '', shut: {}, dates: false, more: false, view: 'board', q: '', fd: '', ft: '', allDone: false, tri: 'all', folder: '', pq: '', allPics: '', open: null, photo: null };
+const UI = { screen: '', cm: '', rm: '', designer: '', cal: 'month', cd: '', help: 'memo', kind: '', kd: '', tq: '', fp: '', quick: '', pick: null, dates: false, more: false, view: 'board', q: '', fd: '', ft: '', dn: 'ok', dq: '', dd: '', dt: '', doneAll: false, pj: {}, tri: 'all', folder: '', pq: '', allPics: '', open: null, photo: null };
 const byId = (id) => S.tasks.find((t) => t.id === id);
 const isLead = () => S.me === LEAD;
 const isDes = () => DESIGNERS.includes(S.me);
 const canPrio = () => isLead() || isDes(); // приоритет расставляют Хана и дизайнеры
 
-/* ---------- правила из листа «Как вести» ---------- */
+/* ---------- правила ---------- */
 const closed = (t) => t.status === 'Сделано' || t.status === 'Отменено';
 const paused = (t) => t.status === 'Нужна информация' || t.status === 'Заблокировано';
 const late = (t) => !closed(t) && t.deadline && t.deadline < today();
-const stages = (p) => S.tasks.filter((t) => t.project === p.id && t.role === 'Подзадача' && t.status !== 'Отменено' && inAcc(t));
+const hot = (t) => t.priority === HOT;
+// проекты лежат в том же листе таблицы, но задачами не считаются: это папки для задач
+const work = () => S.tasks.filter((t) => !isP(t)), openT = () => work().filter((t) => !closed(t));
+const tasksOf = (p) => work().filter((t) => t.project === p.id && t.status !== 'Отменено');
+const projOf = (t) => { const p = t.project && byId(t.project); return p && isP(p) ? p : null; };
 const prioN = (t) => { const i = PRIOS.indexOf(t.priority); return i < 0 ? 9 : i; };
+// срочное, затем приоритет, срок, дата постановки
 const order = (a, b) => prioN(a) - prioN(b) || (a.deadline || '9999').localeCompare(b.deadline || '9999') || (a.created || '9999').localeCompare(b.created || '9999') || a.id.localeCompare(b.id, 'ru', { numeric: true });
-// срочное, затем приоритет, срок, дата постановки; проект с этапами уступает место этапам
-// месяц плана берём из срока; вписанный вручную нужен, только пока срока нет
-const planOf = (t) => (t.deadline ? t.deadline.slice(0, 7) : t.planMonth || '');
-// задачи со сроком из очереди не прячем: к началу месяца на них может не остаться времени
-const later = (t) => !t.deadline && t.planMonth > today().slice(0, 7) && t.priority !== 'Срочно' && ['Новая', 'Запланировано'].includes(t.status);
-const queue = (who) => S.tasks.filter((t) => t.designer === who && inAcc(t) && !later(t) && ['Новая', 'Запланировано', 'В работе', 'Переделка'].includes(t.status) && !(t.role === 'Проект' && stages(t).length)).sort(order);
-const inReview = () => S.tasks.filter((t) => t.status === 'Согласование').sort((a, b) => (a.resubmitted || a.submitted || '').localeCompare(b.resubmitted || b.submitted || ''));
-const judge = (t) => t.acceptor || (t.author && PEOPLE.includes(t.author) && t.author !== t.designer ? t.author : LEAD);
-const toTriage = () => S.tasks.filter((t) => inAcc(t) && !closed(t) && t.status !== 'Бэклог' && t.status !== 'Согласование' && (!t.designer || !t.priority)).sort((a, b) => (!!a.designer - !!b.designer) || order(a, b));
+const queue = (who) => openT().filter((t) => t.designer === who && inAcc(t) && !paused(t) && t.status !== 'Согласование').sort(order);
+const inReview = () => work().filter((t) => t.status === 'Согласование').sort((a, b) => hot(b) - hot(a) || (a.resubmitted || a.submitted || '').localeCompare(b.resubmitted || b.submitted || ''));
+// принимает тот, кто поставил задачу; свою работу принять нельзя, тогда решает Хана
+const judgeFor = (author, designer) => (author && author !== designer && PEOPLE.includes(author) ? author : LEAD);
+const judge = (t) => (t.acceptor && t.acceptor !== t.designer ? t.acceptor : judgeFor(t.author, t.designer));
+const toTriage = () => openT().filter((t) => inAcc(t) && t.status !== 'Согласование' && (!t.designer || !t.priority)).sort((a, b) => (!!a.designer - !!b.designer) || order(a, b));
 // папка или файл с Диска из ссылки задачи; фото, привязанное к задаче вручную, важнее папки
 const dirOf = (t) => (/\/folders\/([\w-]{10,})|\/file\/d\/([\w-]{10,})/.exec(t.link || '') || []).slice(1).find(Boolean) || '';
 const sharing = (d) => (d ? S.tasks.filter((t) => dirOf(t) === d) : []);
 const pics = (t) => { const d = dirOf(t); return [...S.photos.filter((p) => p.task === t.id), ...(d ? S.photos.filter((p) => !p.task && p.in?.includes(d)) : [])]; };
-const cover = (t) => { const p = pics(t)[0]; return p && (p.task === t.id || sharing(dirOf(t)).length === 1) ? p : null; }; // общая папка дала бы всем одну и ту же обложку
+const isRef = (p) => !!p.ref || p.folder === REFS || p.sub === REFS;
+const mocks = (t) => pics(t).filter((p) => !isRef(p)), refs = (t) => pics(t).filter(isRef);
+const cover = (t) => { const p = mocks(t)[0]; return p && (p.task === t.id || sharing(dirOf(t)).length === 1) ? p : null; }; // общая папка дала бы всем одну и ту же обложку
 const src = (p) => p.data || (CLOUD ? driveSrc(p) : IMG[p.id]);
+
+/* ---------- круги правок: текст лежит в истории задачи, число в столбце «Раунды правок» ---------- */
+const SENT = 'Сдано на приёмку', NOTE = 'Комментарий к сдаче: ', UNDONE = 'Последнее изменение отменено', CIRCLE = /^Правки, (?:круг|раунд) (\d+)(?:\. [^:]*)?: ([\s\S]*)$/;
+const circles = (t) => t.log.map((l, i) => { const m = t.log[i + 1]?.text !== UNDONE && CIRCLE.exec(l.text); return m ? { n: +m[1], text: m[2], d: l.d, who: l.who, i } : null; }).filter(Boolean);
+// правки, которые дизайнер ещё не сдал
+const fixNow = (t) => { if (t.status !== 'В работе') return null; const c = circles(t).at(-1); return c && !t.log.slice(c.i).some((l) => l.text.startsWith(SENT)) ? c : null; };
 
 const dueText = (t) => {
   if (!t.deadline) return 'без срока';
@@ -613,48 +640,54 @@ const dueText = (t) => {
 const due = (t) => `<span class="${late(t) ? 'alert' : t.deadline ? '' : 'dim'}">${dueText(t)}</span>`;
 
 /* ---------- значки ---------- */
-const FILL = { 'Новая': 0, 'Запланировано': .25, 'В работе': .5, 'Переделка': .5, 'Согласование': .75 };
+const FILL = { 'В работе': .5, 'Согласование': .75 };
 const pie = (s) => {
-  const c = s === 'Переделка' ? 'var(--alert)' : 'currentColor', ring = `<circle cx="8" cy="8" r="6.6" fill="none" stroke="${c}" stroke-width="1.6"${s === 'Бэклог' ? ' stroke-dasharray="2.6 2.6" opacity=".7"' : ''}/>`;
+  const ring = '<circle cx="8" cy="8" r="6.6" fill="none" stroke="currentColor" stroke-width="1.6"/>';
   let in_ = '';
   if (s === 'Сделано') return `<svg class="pie" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7.4" fill="currentColor"/><path d="M4.8 8.2l2.3 2.3 4.2-4.6" fill="none" stroke="var(--bg)" stroke-width="1.8"/></svg>`;
   if (s === 'Отменено') in_ = '<path d="M5.5 5.5l5 5m0-5l-5 5" stroke="currentColor" stroke-width="1.6"/>';
   else if (s === 'Нужна информация' || s === 'Заблокировано') in_ = '<path d="M6.2 5.2v5.6M9.8 5.2v5.6" stroke="currentColor" stroke-width="1.8"/>';
-  else if (FILL[s]) { const a = FILL[s] * 2 * Math.PI, r = 4.2; in_ = `<path d="M8 8V${8 - r}A${r} ${r} 0 ${FILL[s] > .5 ? 1 : 0} 1 ${(8 + r * Math.sin(a)).toFixed(2)} ${(8 - r * Math.cos(a)).toFixed(2)}Z" fill="${c}"/>`; }
+  else if (FILL[s]) { const a = FILL[s] * 2 * Math.PI, r = 4.2; in_ = `<path d="M8 8V${8 - r}A${r} ${r} 0 ${FILL[s] > .5 ? 1 : 0} 1 ${(8 + r * Math.sin(a)).toFixed(2)} ${(8 - r * Math.cos(a)).toFixed(2)}Z" fill="currentColor"/>`; }
   return `<svg class="pie" viewBox="0 0 16 16" aria-hidden="true">${ring}${in_}</svg>`;
 };
 const st = (s) => `<span class="st">${pie(s)}${esc(s)}</span>`;
 const bars = (p) => { const i = PRIOS.indexOf(p); if (i < 0) return ''; const on = 4 - i; return `<span class="bars${i === 0 ? ' hot' : ''}" title="Приоритет: ${p}">${[1, 2, 3, 4].map((k) => `<i class="${k <= on ? 'on' : ''}"></i>`).join('')}<span class="vh">Приоритет: ${p}</span></span>`; };
 const ico = (d) => `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">${d}</svg>`;
 const X = '<svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 2l12 12M14 2L2 14"/></svg>';
+const DOWN = '<path d="M5 7.5l5 5 5-5"/>', PLUS = ico('<path d="M10 4v12M4 10h12"/>');
 const NAV = {
   triage: ['Разбор', ico('<path d="M3 4h14M3 4l5.5 7v5l3-1.6V11L17 4"/>')],
   queue: ['Очередь', ico('<path d="M3 5h14M3 10h9M3 15h5"/>')],
   review: ['Приёмка', ico('<path d="M3 10.5l4.5 4.5L17 5"/>')],
   tasks: ['Задачи', ico('<path d="M3 4h4v12H3zM8.5 4h4v8h-4zM14 4h3v5h-3z"/>')],
   projects: ['Проекты', ico('<path d="M3 6h14M3 6v10h14V6M7 6V3.5h6V6"/>')],
+  done: ['Сделано', ico('<circle cx="10" cy="10" r="7"/><path d="M6.8 10.2l2.3 2.3 4.2-4.6"/>')],
+  ideas: ['Банк идей', ico('<path d="M8 17h4M7.5 14.3c0-1.3-.4-2-1.1-2.7a5 5 0 1 1 7.2 0c-.7.7-1.1 1.4-1.1 2.7z"/>')],
   calendar: ['Календарь', ico('<path d="M3 5h14v12H3zM3 9h14M7 3v3.5M13 3v3.5"/>')],
   report: ['Отчёт', ico('<path d="M4 17V9M10 17V3M16 17v-5"/>')],
   check: ['Проверка', ico('<path d="M10 3l8 14H2L10 3zM10 8v4M10 14.2v.6"/>')],
   help: ['Справка', ico('<path d="M4 3h9l3 3v11H4zM7 8h6M7 11h6M7 14h4"/>')],
   photos: ['Фото', ico('<path d="M3 4h14v12H3zM3 13l4-4 4 4 2.5-2.5L17 14M13 7.5h.01"/>')],
 };
-const navFor = () => [...(isLead() ? ['triage', 'queue', 'review'] : isDes() ? ['queue'] : ['review']), 'tasks', 'calendar', 'projects', 'photos', 'report', 'check', 'help'];
 const myReview = () => inReview().filter((t) => judge(t) === S.me);
+// дизайнеру приёмка нужна, только если он сам ставил кому-то задачу
+const navFor = () => [...(isLead() ? ['triage', 'queue', 'review'] : isDes() ? ['queue', ...(openT().some((t) => judge(t) === S.me) ? ['review'] : [])] : ['review']), 'tasks', 'projects', 'done', 'ideas', 'calendar', 'photos', 'report', 'check', 'help'];
 
 /* ---------- экраны ---------- */
 const title = (t) => `<button data-act="open" data-id="${esc(t.id)}">${esc(t.title)}</button>`;
 const newBtn = '<button class="btn go" data-act="new">Новая задача</button>';
 const top_ = (h, extra = '') => `<header class="top"><h1>${h}</h1>${extra}${newBtn}</header>`;
 const empty = (b, t) => `<p class="empty"><b>${b}</b>${t}</p>`;
+const inProj = (t) => { const p = projOf(t); return p ? `Проект «${p.title}»` : ''; };
+const small = (...a) => { const s = a.filter(Boolean).map(esc).join(', '); return s ? `<small>${s}</small>` : ''; };
 
 const step = (t, sm = '') => {
-  if (t.status === 'В работе' || t.status === 'Переделка') return `<button class="btn ${sm ? '' : 'go'} ${sm}" data-act="move" data-id="${esc(t.id)}" data-to="Согласование">Сдать на приёмку</button>`;
+  if (t.status === 'В работе') return `<button class="btn ${sm ? '' : 'go'} ${sm}" data-act="move" data-id="${esc(t.id)}" data-to="Согласование">${fixNow(t) ? 'Сдать правки' : 'Сдать на приёмку'}</button>`;
   return `<button class="btn ${sm ? '' : 'go'} ${sm}" data-act="move" data-id="${esc(t.id)}" data-to="В работе">Взять в работу</button>`;
 };
 const why = (t) => {
+  if (hot(t)) return 'Почему первая: срочные задачи всегда идут первыми';
   const a = [];
-  if (t.status === 'Переделка') a.push('вернули на правки');
   if (t.priority) a.push(`приоритет «${t.priority.toLowerCase()}»`);
   if (t.deadline) a.push(late(t) ? 'срок уже прошёл' : 'ближайший срок');
   return a.length ? 'Почему первая: ' + a.join(', ') : 'Приоритет и срок не заданы, поэтому порядок по дате постановки';
@@ -662,30 +695,29 @@ const why = (t) => {
 
 const SCREENS = {
   queue() {
-    const who = isDes() ? S.me : DESIGNERS.includes(UI.designer) ? UI.designer : DESIGNERS[0], q = queue(who), [a, ...rest] = q;
-    const rev = inReview().filter((t) => t.designer === who), hold = S.tasks.filter((t) => t.designer === who && paused(t)).sort(order), wait = S.tasks.filter((t) => t.designer === who && later(t)).sort((x, y) => x.planMonth.localeCompare(y.planMonth) || order(x, y));
+    const who = isDes() ? S.me : DESIGNERS.includes(UI.designer) ? UI.designer : DESIGNERS[0], q = queue(who), [a, ...rest] = q, fx = a && fixNow(a);
+    const rev = inReview().filter((t) => t.designer === who), hold = openT().filter((t) => t.designer === who && paused(t)).sort(order);
     const tabs = isDes() ? '' : `<div class="seg" role="group" aria-label="Чья очередь">${DESIGNERS.map((d) => `<button data-act="who" data-v="${esc(d)}" aria-pressed="${d === who}">${first(d)}</button>`).join('')}</div>`;
     const hero = a ? `<section class="first"><canvas aria-hidden="true"></canvas>
-      <p class="lead st">${pie(a.status)}${a.status === 'В работе' ? 'Сейчас в работе' : a.status === 'Переделка' ? 'Нужны правки' : 'Первым делом'}</p>
-      <h2>${title(a)}</h2>
-      <p class="facts"><span class="${late(a) ? 'alert' : ''}">${a.deadline ? 'Срок: ' + dueText(a) : 'Без срока'}</span>${a.author ? `<span>От кого: ${esc(first(a.author))}</span>` : ''}<span>${esc(why(a))}</span></p>
+      <p class="lead st">${pie(a.status)}${fx ? `Правки, круг ${fx.n}` : a.status === 'В работе' ? 'Сейчас в работе' : 'Первым делом'}${hot(a) ? '<b class="hotmark">Срочно</b>' : ''}</p>
+      <h2>${title(a)}</h2>${fx ? `<p class="quote">${esc(fx.text)}</p>` : ''}
+      <p class="facts">${projOf(a) ? `<span>${esc(inProj(a))}</span>` : ''}<span class="${late(a) ? 'alert' : ''}">${a.deadline ? 'Срок: ' + dueText(a) : 'Без срока'}</span>${a.author ? `<span>От кого: ${esc(first(a.author))}</span>` : ''}<span>${esc(why(a))}</span></p>
       <div class="acts">${step(a)}<button class="btn" data-act="move" data-id="${esc(a.id)}" data-to="Нужна информация">Не хватает информации</button></div></section>`
-      : empty('Очередь пуста', 'Новые задачи появятся здесь, как только Хана назначит дизайнера.');
+      : empty('Очередь пуста', 'Новые задачи появятся здесь, как только их поставят.');
     return top_('Очередь', tabs) + hero
-      + (rest.length ? `<div class="sec"><h2>Дальше</h2><p>${rest.length} ${plural(rest.length, 'задача', 'задачи', 'задач')}</p></div><div class="rows queue" style="--cols:34px minmax(0,1fr) 142px 130px 160px">${rest.map((t, i) => `<div class="row"><span class="n">${i + 2}</span><div class="t">${title(t)}<small>${[t.status, t.type, t.author && 'от кого: ' + first(t.author)].filter(Boolean).map(esc).join(', ')}</small>${t.status === 'В работе' ? `<small>Сначала: ${esc(a.title)}</small>` : ''}</div><span class="pr"><select data-set="priority" data-id="${esc(t.id)}" aria-label="Приоритет">${opts(PRIOS, t.priority, 'Не задан')}</select></span><span class="opt">${due(t)}</span><span class="end">${step(t, 'sm')}</span></div>`).join('')}</div>` : '')
+      + (rest.length ? `<div class="sec"><h2>Дальше</h2><p>${rest.length} ${plural(rest.length, 'задача', 'задачи', 'задач')}</p></div><div class="rows queue" style="--cols:34px minmax(0,1fr) 142px 130px 160px">${rest.map((t, i) => `<div class="row${hot(t) ? ' hot' : ''}"><span class="n">${i + 2}</span><div class="t">${title(t)}${small(t.status, fixNow(t) && `правки, круг ${fixNow(t).n}`, t.type, inProj(t), t.author && 'от кого: ' + first(t.author))}${t.status === 'В работе' ? small('Сначала: ' + a.title) : ''}</div><span class="pr"><select data-set="priority" data-id="${esc(t.id)}" aria-label="Приоритет">${opts(PRIOS, t.priority, 'Не задан')}</select></span><span class="opt">${due(t)}</span><span class="end">${step(t, 'sm')}</span></div>`).join('')}</div>` : '')
       + (rev.length ? `<div class="sec"><h2>Ждут приёмки</h2><p>${rev.length}, решение не за дизайнером</p></div><div class="rows queue" style="--cols:34px minmax(0,1fr) 170px 160px">${rev.map((t) => `<div class="row"><span class="st" style="justify-self:center">${pie(t.status)}</span><div class="t">${title(t)}<small>сдано ${dm(t.resubmitted || t.submitted) || 'без даты'}</small></div><span class="opt">${due(t)}</span><span class="opt">Решает ${esc(first(judge(t)))}</span></div>`).join('')}</div>` : '')
-      + (hold.length ? `<div class="sec"><h2>На паузе</h2></div><div class="rows queue" style="--cols:34px minmax(0,1fr) 190px 160px">${hold.map((t) => `<div class="row"><span class="st" style="justify-self:center">${pie(t.status)}</span><div class="t">${title(t)}</div><span class="opt">${esc(t.status)}</span><span class="end"><button class="btn sm" data-act="move" data-id="${esc(t.id)}" data-to="В работе">Вернуть в работу</button></span></div>`).join('')}</div>` : '')
-      + (wait.length ? `<div class="sec"><h2>Отложены</h2><p>появятся в очереди в свой месяц</p></div><div class="rows queue" style="--cols:34px minmax(0,1fr) 190px 160px">${wait.map((t) => `<div class="row"><span class="st" style="justify-self:center">${pie(t.status)}</span><div class="t">${title(t)}</div><span class="opt">${mName(t.planMonth)}</span><span class="end"><button class="btn sm" data-act="move" data-id="${esc(t.id)}" data-to="В работе">Начать сейчас</button></span></div>`).join('')}</div>` : '');
+      + (hold.length ? `<div class="sec"><h2>На паузе</h2></div><div class="rows queue" style="--cols:34px minmax(0,1fr) 190px 160px">${hold.map((t) => `<div class="row"><span class="st" style="justify-self:center">${pie(t.status)}</span><div class="t">${title(t)}</div><span class="opt">${esc(t.status)}</span><span class="end"><button class="btn sm" data-act="move" data-id="${esc(t.id)}" data-to="В работе">Вернуть в работу</button></span></div>`).join('')}</div>` : '');
   },
 
   triage() {
     const all = toTriage(), noD = all.filter((t) => !t.designer), noP = all.filter((t) => !t.priority), over = all.filter(late);
     const list = { all, noD, noP, over }[UI.tri], yt = all.filter((t) => !t.priority && t.ytPriority);
-    const load = DESIGNERS.map((d) => { const m = S.tasks.filter((t) => t.designer === d); return [d, m.filter((t) => t.status === 'В работе' || t.status === 'Переделка').length, queue(d).filter((t) => t.status === 'Новая' || t.status === 'Запланировано').length, m.filter((t) => t.status === 'Согласование').length, m.filter(late).length]; });
-    return top_('Разбор') + `<table class="load"><thead><tr><th>Дизайнер</th><th>В работе</th><th>Ещё в очереди</th><th>Ждут приёмки</th><th>Просрочено</th></tr></thead><tbody>${load.map(([d, ...n]) => `<tr><th scope="row">${esc(d)}</th>${n.map((v, i) => `<td class="${i === 3 && v ? 'alert' : ''}">${v}</td>`).join('')}</tr>`).join('')}</tbody></table>
-      <div class="sec"><h2>Ждут вашего решения</h2><p>Назначьте дизайнера и приоритет, задача сама встанет в очередь</p></div>
+    const load = DESIGNERS.map((d) => { const m = openT().filter((t) => t.designer === d); return [d, m.filter((t) => t.status === 'В работе').length, queue(d).filter((t) => t.status === 'Ожидание').length, m.filter((t) => t.status === 'Согласование').length, m.filter(late).length]; });
+    return top_('Разбор') + `<table class="load"><thead><tr><th>Дизайнер</th><th>В работе</th><th>Ожидание</th><th>Ждут приёмки</th><th>Просрочено</th></tr></thead><tbody>${load.map(([d, ...n]) => `<tr><th scope="row">${esc(d)}</th>${n.map((v, i) => `<td class="${i === 3 && v ? 'alert' : ''}">${v}</td>`).join('')}</tr>`).join('')}</tbody></table>
+      <div class="sec"><h2>Ждут вашего решения</h2><p>Задайте приоритет, и задача встанет в очередь на своё место</p></div>
       <div class="filters"><div class="seg" role="group" aria-label="Что показать">${[['all', 'Все', all], ['noD', 'Без дизайнера', noD], ['noP', 'Без приоритета', noP], ['over', 'Просрочены', over]].map(([k, l, a]) => `<button data-act="tri" data-v="${k}" aria-pressed="${UI.tri === k}">${l} ${a.length}</button>`).join('')}</div>${yt.length ? `<button class="btn sm" data-act="yt">Взять приоритеты из Трекера (${yt.length})</button>` : ''}</div>
-      ${list.length ? `<div class="decide"><div class="rowhead"><span>Задача</span><span>Дизайнер</span><span>Приоритет</span><span>Срок</span></div><div class="rows">${list.map((t) => `<div class="row"><div class="t">${title(t)}<small>${[t.type || 'без типа', t.author && 'от кого: ' + first(t.author), t.ytPriority && 'в Трекере: ' + t.ytPriority.toLowerCase()].filter(Boolean).map(esc).join(', ')}</small>${late(t) ? `<small class="alert">${dueText(t)}</small>` : ''}</div>
+      ${list.length ? `<div class="decide"><div class="rowhead"><span>Задача</span><span>Дизайнер</span><span>Приоритет</span><span>Срок</span></div><div class="rows">${list.map((t) => `<div class="row"><div class="t">${title(t)}${small(t.type || 'без типа', inProj(t), t.author && 'от кого: ' + first(t.author), t.ytPriority && 'в Трекере: ' + t.ytPriority.toLowerCase())}${late(t) ? `<small class="alert">${dueText(t)}</small>` : ''}</div>
         <select data-set="designer" data-id="${esc(t.id)}" aria-label="Дизайнер">${opts(DESIGNERS.map((d) => [d, first(d)]), t.designer, 'Не назначен')}</select>
         <div class="seg prio" role="group" aria-label="Приоритет">${PRIOS.map((p) => `<button data-act="prio" data-id="${esc(t.id)}" data-v="${p}" aria-pressed="${t.priority === p}">${p}</button>`).join('')}</div>
         <input type="date" data-set="deadline" data-id="${esc(t.id)}" value="${t.deadline}" aria-label="Срок"></div>`).join('')}</div></div>` : empty('Всё разобрано', 'У каждой открытой задачи есть дизайнер и приоритет.')}`;
@@ -693,12 +725,11 @@ const SCREENS = {
 
   review() {
     const all = inReview(), mine = all.filter((t) => judge(t) === S.me), other = all.filter((t) => judge(t) !== S.me);
-    const asked = S.tasks.filter((t) => t.author === S.me && !closed(t) && t.status !== 'Согласование').sort(order);
-    const card = (t) => { const p = pics(t).slice(0, 4), s = t.resubmitted || t.submitted, w = s ? days(s, today()) : null; return `<article class="rv">${p.length ? `<div class="pics">${p.map((x) => `<button data-act="photo" data-id="${x.id}"><img src="${src(x)}" alt="${esc(x.title)}" loading="lazy"></button>`).join('')}</div>` : `<div class="pics none">${CLOUD && docsOf(t).length ? `Файлов без превью: ${docsOf(t).length}` : figmaOf(t) ? 'Макет в Figma' : 'Макеты к задаче не приложены'}</div>`}
-      <div class="body"><h3>${title(t)}</h3><p class="dim">Дизайнер: ${esc(first(t.designer) || 'не указан')}. ${w == null ? '' : w === 0 ? 'Сдано сегодня.' : `Ждёт ${nd(w)}.`}</p>${late(t) ? `<p class="alert">Срок: ${dueText(t)}</p>` : ''}${noteOf(t) ? `<p class="quote">${esc(noteOf(t))}</p>` : ''}${url(figmaOf(t)) ? `<p><a class="link" href="${esc(figmaOf(t))}" target="_blank" rel="noopener">Открыть в Figma</a></p>` : ''}
-      <div class="acts"><button class="btn go sm" data-act="move" data-id="${esc(t.id)}" data-to="Сделано">Принять</button><button class="btn sm" data-act="move" data-id="${esc(t.id)}" data-to="Переделка">Вернуть на правки</button></div></div></article>`; };
-    const lost = mine.filter((t) => !t.acceptor).length;
-    return top_('Приёмка') + (lost ? `<p class="dim" style="margin-bottom:18px;max-width:70ch">У ${lost} ${plural(lost, 'задачи', 'задач', 'задач')} не указан принимающий, поэтому они пришли ${isLead() ? 'вам' : 'автору заявки, то есть вам'}. Сменить можно в карточке.</p>` : '') + (mine.length ? `<div class="review">${mine.map(card).join('')}</div>` : empty('Принимать пока нечего', 'Когда дизайнер сдаст работу, она появится здесь с макетами.'))
+    const asked = openT().filter((t) => t.author === S.me && t.status !== 'Согласование').sort(order);
+    const card = (t) => { const p = mocks(t).slice(0, 4), s = t.resubmitted || t.submitted, w = s ? days(s, today()) : null, d = CLOUD ? docsOf(t).filter((x) => !isRef(x)).length : 0; return `<article class="rv${hot(t) ? ' hot' : ''}">${p.length ? `<div class="pics">${p.map((x) => `<button data-act="photo" data-id="${x.id}"><img src="${src(x)}" alt="${esc(x.title)}" loading="lazy"></button>`).join('')}</div>` : `<div class="pics none">${d ? `Файлов без превью: ${d}` : figmaOf(t) ? 'Макет в Figma' : 'Макеты к задаче не приложены'}</div>`}
+      <div class="body"><h3>${title(t)}</h3>${hot(t) ? '<p><b class="hotmark">Срочно</b></p>' : ''}<p class="dim">${projOf(t) ? esc(inProj(t)) + '. ' : ''}Дизайнер: ${esc(first(t.designer) || 'не указан')}. ${w == null ? '' : w === 0 ? 'Сдано сегодня.' : `Ждёт ${nd(w)}.`}${t.rounds ? ` Кругов правок: ${t.rounds}.` : ''}</p>${late(t) ? `<p class="alert">Срок: ${dueText(t)}</p>` : ''}${noteOf(t) ? `<p class="quote">${esc(noteOf(t))}</p>` : ''}${url(figmaOf(t)) ? `<p><a class="link" href="${esc(figmaOf(t))}" target="_blank" rel="noopener">Открыть в Figma</a></p>` : ''}
+      <div class="acts"><button class="btn go sm" data-act="move" data-id="${esc(t.id)}" data-to="Сделано">Принять</button><button class="btn sm" data-act="fix" data-id="${esc(t.id)}">${PLUS}Добавить правки</button></div></div></article>`; };
+    return top_('Приёмка') + (mine.length ? `<div class="review">${mine.map(card).join('')}</div>` : empty('Принимать пока нечего', 'Когда дизайнер сдаст работу по вашей задаче, она появится здесь с макетами.'))
       + (asked.length ? `<div class="sec"><h2>Ваши заявки</h2><p>что сейчас с задачами, которые поставили вы</p></div>${table(asked)}` : '')
       + (isLead() && other.length ? `<div class="sec"><h2>Ждут решения других</h2><p>${other.length}</p></div>${table(other, true)}` : '');
   },
@@ -706,51 +737,78 @@ const SCREENS = {
   tasks() {
     return top_('Задачи', `<div class="seg" role="group" aria-label="Вид"><button data-act="view" data-v="board" aria-pressed="${UI.view === 'board'}">Доска</button><button data-act="view" data-v="list" aria-pressed="${UI.view === 'list'}">Список</button></div>`)
       + `<div class="filters"><input type="search" data-q="q" placeholder="Название или код" aria-label="Поиск задач" value="${esc(UI.q)}"><select data-f="fd" aria-label="Дизайнер">${opts([...DESIGNERS, ['-', 'Не назначен']], UI.fd, 'Все дизайнеры')}</select><select data-f="ft" aria-label="Тип">${opts(TYPES, UI.ft, 'Все типы')}</select><select data-f="fp" aria-label="Приоритет">${opts([...PRIOS, ['-', 'Не задан']], UI.fp, 'Любой приоритет')}</select></div>
-      <div class="tags" style="margin-bottom:18px" role="group" aria-label="Быстрый отбор">${Object.entries(QUICK).map(([k, [l, f]]) => `<button class="tag" data-act="quick" data-v="${k}" aria-pressed="${UI.quick === k}">${l} ${S.tasks.filter(f).length}</button>`).join('')}</div>
+      <div class="tags" style="margin-bottom:18px" role="group" aria-label="Быстрый отбор">${Object.entries(QUICK).map(([k, [l, f]]) => `<button class="tag" data-act="quick" data-v="${k}" aria-pressed="${UI.quick === k}">${l} ${openT().filter(f).length}</button>`).join('')}</div>
       ${UI.pick ? `<p class="picked"><span>Из отчёта: ${esc(UI.pick.title)}</span><button class="btn sm" data-act="unpick">Показать все задачи</button></p>` : ''}<div id="body">${tasksBody()}</div>`;
   },
 
   projects() {
-    const P = S.tasks.filter((t) => t.role === 'Проект' && t.status !== 'Отменено').sort((a, b) => closed(a) - closed(b) || stages(b).length - stages(a).length || order(a, b));
-    return top_('Проекты', '<button class="btn" data-act="newproj">Новый проект</button>') + P.map((p) => {
-      const s = stages(p), over = s.filter(late).length, d = s.filter((t) => t.status === 'Сделано').length, pct = s.length ? Math.round(d / s.length * 100) + '%' : closed(p) ? '100%' : '';
-      return `<article class="proj"><h3>${title(p)}</h3><span class="pct">${pct}</span><p class="dim">${esc([p.designer && 'Ведёт ' + first(p.designer), p.status.toLowerCase(), s.length ? `готово ${d} из ${s.length}` : '', !p.deadline && p.planMonth && 'план: ' + mName(p.planMonth).toLowerCase(), p.deadline && 'срок: ' + dueText(p), p.accepted && 'принят ' + dm(p.accepted)].filter(Boolean).join(', '))}</p>
-        ${closed(p) ? '' : `<p>${over ? `<span class="alert">Просрочено этапов: ${over}. </span>` : ''}${nextStage(p, s)}</p>`}
-        ${s.length ? `<div class="steps" aria-hidden="true">${s.map((t) => `<i class="${t.status === 'Сделано' ? 'd' : ['В работе', 'Переделка', 'Согласование'].includes(t.status) ? 'w' : ''}"></i>`).join('')}</div><ol class="stages">${s.map((t) => `<li>${pie(t.status)}${title(t)}<span>${esc([t.status, first(t.designer), t.deadline && dueText(t)].filter(Boolean).join(', '))}</span></li>`).join('')}</ol>` : ''}
-        ${closed(p) ? '' : UI.addTo !== p.id ? `<button class="more" data-act="addto" data-id="${esc(p.id)}">Добавить этап</button>` : `<form class="addstage" data-form="stage" data-id="${esc(p.id)}"><input name="title" placeholder="Название этапа" aria-label="Новый этап проекта «${esc(p.title)}»" autocomplete="off"><button class="btn sm">Добавить этап</button></form>`}</article>`;
-    }).join('');
+    const all = S.tasks.filter((t) => isP(t) && t.status !== 'Отменено').sort((a, b) => !!tasksOf(b).length - !!tasksOf(a).length || a.title.localeCompare(b.title, 'ru')), A = all.filter((p) => !closed(p)), Z = all.filter(closed);
+    return `<header class="top"><h1>Проекты</h1><button class="btn go" data-act="newproj">Новый проект</button></header>`
+      + (A.length ? `<div class="pjs">${A.map(pcard).join('')}</div>` : empty('Проектов пока нет', 'Проект собирает вместе задачи одной большой работы. Создайте его и добавьте задачи.'))
+      + (Z.length ? `<div class="sec"><h2>Завершённые</h2><p>${Z.length}</p></div><div class="pjs">${Z.map(pcard).join('')}</div>` : '');
+  },
+
+  done() {
+    const n = (s) => work().filter((t) => t.status === s).length;
+    return `<header class="top"><h1>Сделано</h1><div class="seg" role="group" aria-label="Что показать">${[['ok', 'Сделаны', n('Сделано')], ['off', 'Отменены', n('Отменено')]].map(([v, l, k]) => `<button data-act="ui" data-k="dn" data-v="${v}" aria-pressed="${UI.dn === v}">${l} ${k}</button>`).join('')}</div></header>
+      <div class="filters"><input type="search" data-q="dq" placeholder="Название или код" aria-label="Поиск" value="${esc(UI.dq)}"><select data-ui="dd" aria-label="Дизайнер">${opts(DESIGNERS, UI.dd, 'Все дизайнеры')}</select><select data-ui="dt" aria-label="Тип">${opts(TYPES, UI.dt, 'Все типы')}</select></div><div id="body">${doneBody()}</div>`;
+  },
+
+  ideas() {
+    const I = [...S.ideas].sort((a, b) => (b.d || '').localeCompare(a.d || '') || b.id.localeCompare(a.id, 'ru', { numeric: true }));
+    return `<header class="top"><h1>Банк идей</h1><button class="btn go" data-act="newidea">Новая идея</button></header>`
+      + (I.length ? `<p class="dim note">Идеи живут отдельно: в задачах, очереди и отчёте их нет. Когда придёт время, сделайте из идеи задачу.</p><div class="ideas">${I.map((i) => `<article class="idea"><h3>${esc(i.title)}</h3>${i.text ? `<p>${esc(i.text)}</p>` : ''}<footer><span class="dim">${esc([first(i.author), dm(i.d)].filter(Boolean).join(', '))}</span><button class="btn sm" data-act="launch" data-id="${esc(i.id)}">Сделать задачей</button><button class="link" data-act="editidea" data-id="${esc(i.id)}">Изменить</button><button class="link" data-act="delidea" data-id="${esc(i.id)}">Удалить</button></footer></article>`).join('')}</div>`
+        : empty('Идей пока нет', 'Записывайте сюда всё, что жалко забыть. В задачи и отчёт идеи не попадают.'));
   },
 
   photos() {
-    const F = [...new Set(S.photos.map((p) => p.folder))];
+    const P = S.photos.filter((p) => !isRef(p)), F = [...new Set(P.map((p) => p.folder))]; if (UI.folder && !F.includes(UI.folder)) UI.folder = '';
     const head = `<header class="top"><h1>Фото</h1>${CLOUD ? (BOOT.folder ? `<a class="btn go" href="https://drive.google.com/drive/folders/${esc(BOOT.folder)}" target="_blank" rel="noopener">Открыть папку на Диске</a>` : '') : '<label class="btn go" style="cursor:pointer">Загрузить фото<input type="file" id="up" accept="image/*" multiple class="vh"></label>'}</header>`;
-    if (CLOUD && !S.photos.length) return head + empty(...shelfNote());
-    const base = !CLOUD || S.photos.some((p) => p.base), note = base ? (CLOUD && CUT ? ['Показаны не все фото', 'Папка большая, CRM прочитала только часть. Остальное смотрите на Диске.'] : null) : BOOT.folder ? shelfNote() : null;
+    if (CLOUD && !P.length) return head + empty(...shelfNote());
+    const base = !CLOUD || P.some((p) => p.base), note = base ? (CLOUD && CUT ? ['Показаны не все фото', 'Папка большая, CRM прочитала только часть. Остальное смотрите на Диске.'] : null) : BOOT.folder ? shelfNote() : null;
     return `${head}${note ? `<p class="hint">${note[0]}. ${note[1]}</p>` : ''}
       <div class="filters"><input type="search" data-q="pq" placeholder="Название, тег или код задачи" aria-label="Поиск фото" value="${esc(UI.pq)}"></div>
-      <div class="tags" style="margin-bottom:20px" role="group" aria-label="Папка"><button class="tag" data-act="folder" data-v="" aria-pressed="${!UI.folder}">Все ${S.photos.length}</button>${F.map((f) => `<button class="tag" data-act="folder" data-v="${esc(f)}" aria-pressed="${UI.folder === f}">${esc(f)} ${S.photos.filter((p) => p.folder === f).length}</button>`).join('')}</div><div id="body">${photosBody()}</div>`;
+      <div class="tags" style="margin-bottom:20px" role="group" aria-label="Папка"><button class="tag" data-act="folder" data-v="" aria-pressed="${!UI.folder}">Все ${P.length}</button>${F.map((f) => `<button class="tag" data-act="folder" data-v="${esc(f)}" aria-pressed="${UI.folder === f}">${esc(f)} ${P.filter((p) => p.folder === f).length}</button>`).join('')}</div><div id="body">${photosBody()}</div>`;
   },
 };
 
-const table = (list, judgeCol) => `<div class="list" style="--cols:minmax(0,1fr) 150px 170px 186px"><div class="rowhead"><span>Задача</span><span class="opt">${judgeCol ? 'Кто решает' : 'Дизайнер'}</span><span>Статус</span><span class="opt2">Срок</span></div><div class="rows">${list.map((t) => `<div class="row"><div class="t">${title(t)}<small>${esc([t.id, t.type].filter(Boolean).join(', '))}</small></div><span class="opt">${esc(judgeCol ? first(judge(t)) : first(t.designer) || 'Не назначен')}</span>${st(t.status)}<span class="st">${bars(t.priority)}${due(t)}</span></div>`).join('')}</div></div>`;
+// проект: карточка с названием, внутри по стрелке список задач
+function pcard(p) {
+  const L = tasksOf(p).sort((a, b) => closed(a) - closed(b) || order(a, b)), n = L.length, d = L.filter((t) => t.status === 'Сделано').length, on = !!UI.pj[p.id], id = esc(p.id), b = (a, l) => `<button class="link" data-act="${a}" data-id="${id}">${l}</button>`;
+  return `<article class="pj${on ? ' on' : ''}${closed(p) ? ' end' : ''}" id="pj-${id}"><h3>${esc(p.title)}</h3>${p.brief ? `<p class="about">${esc(p.brief)}</p>` : ''}
+    <div class="pfoot">${n ? `<div class="pbar" aria-hidden="true"><i style="width:${Math.round(d / n * 100)}%"></i></div>` : ''}<button class="ptog" data-act="ptog" data-id="${id}" aria-expanded="${on}" aria-label="${esc(p.title)}: ${on ? 'свернуть' : 'показать'} задачи"><span>${n ? `${n} ${plural(n, 'задача', 'задачи', 'задач')}${d ? `, готово ${d}` : ''}` : 'Задач пока нет'}</span>${ico(DOWN)}</button></div>
+    ${on ? `<div class="pin">${n ? `<ul>${L.map((t) => `<li class="${closed(t) ? 'dim' : ''}">${pie(t.status)}<div>${title(t)}<small>${esc([t.status, first(t.designer)].filter(Boolean).join(', '))}${!closed(t) && t.deadline ? `, <span class="${late(t) ? 'alert' : ''}">${dueText(t)}</span>` : ''}</small></div></li>`).join('')}</ul>` : ''}
+      <div class="pacts">${closed(p) ? b('backproj', 'Вернуть в текущие') : `<button class="btn sm" data-act="addin" data-id="${id}">${PLUS}Добавить задачу</button>`}${b('editproj', 'Изменить')}${closed(p) ? '' : n ? b('endproj', 'Завершить проект') : b('totask', 'Сделать задачей') + b('delproj', 'Удалить')}${url(p.link) && !isFigma(p.link) ? `<a class="link" href="${esc(p.link)}" target="_blank" rel="noopener">Папка на Диске</a>` : ''}${url(figmaOf(p)) ? `<a class="link" href="${esc(figmaOf(p))}" target="_blank" rel="noopener">Figma</a>` : ''}</div></div>` : ''}</article>`;
+}
 
-const QUICK = { hot: ['Срочные', (t) => !closed(t) && t.priority === 'Срочно'], late: ['Просроченные', (t) => late(t)], none: ['Без срока', (t) => !closed(t) && !t.deadline], mine: ['На согласовании', (t) => t.status === 'Согласование'], idea: ['Бэклог', (t) => t.status === 'Бэклог'] };
-const filtered = () => { const q = UI.q.trim().toLowerCase(); return S.tasks.filter((t) => (!q || (t.title + ' ' + t.id).toLowerCase().includes(q)) && (!UI.fd || (UI.fd === '-' ? !t.designer : t.designer === UI.fd)) && (!UI.ft || t.type === UI.ft) && (!UI.fp || (UI.fp === '-' ? !t.priority : t.priority === UI.fp)) && (!UI.quick || QUICK[UI.quick][1](t)) && (!UI.pick || UI.pick.ids.includes(t.id))); };
-const COLS = [['Бэклог', ['Бэклог']], ['Новая', ['Новая']], ['Запланировано', ['Запланировано']], ['В работе', ['В работе']], ['Переделка', ['Переделка']], ['Согласование', ['Согласование']], ['На паузе', ['Нужна информация', 'Заблокировано']], ['Сделано', ['Сделано']]];
+const table = (list, judgeCol) => `<div class="list" style="--cols:minmax(0,1fr) 150px 170px 186px"><div class="rowhead"><span>Задача</span><span class="opt">${judgeCol ? 'Кто решает' : 'Дизайнер'}</span><span>Статус</span><span class="opt2">Срок</span></div><div class="rows">${list.map((t) => `<div class="row${hot(t) && !closed(t) ? ' hot' : ''}"><div class="t">${title(t)}${small(t.id, t.type, inProj(t))}</div><span class="opt">${esc(judgeCol ? first(judge(t)) : first(t.designer) || 'Не назначен')}</span>${st(t.status)}<span class="st">${bars(t.priority)}${due(t)}</span></div>`).join('')}</div></div>`;
+
+const QUICK = { hot: ['Срочные', hot], late: ['Просроченные', (t) => late(t)], none: ['Без срока', (t) => !t.deadline], mine: ['На согласовании', (t) => t.status === 'Согласование'] };
+const found = (t, q) => (t.title + ' ' + t.id + ' ' + (projOf(t)?.title || '')).toLowerCase().includes(q);
+// из отчёта сюда приходят и сделанные задачи, в остальное время на доске только открытые
+const filtered = () => { const q = UI.q.trim().toLowerCase(); return (UI.pick ? work().filter((t) => UI.pick.ids.includes(t.id)) : openT()).filter((t) => (!q || found(t, q)) && (!UI.fd || (UI.fd === '-' ? !t.designer : t.designer === UI.fd)) && (!UI.ft || t.type === UI.ft) && (!UI.fp || (UI.fp === '-' ? !t.priority : t.priority === UI.fp)) && (!UI.quick || QUICK[UI.quick][1](t))); };
+const COLS = [['Ожидание', ['Ожидание']], ['В работе', ['В работе']], ['Согласование', ['Согласование']], ['На паузе', ['Нужна информация', 'Заблокировано']]];
 function tasksBody() {
-  const L = filtered();
-  if (!L.length) return empty('Ничего не нашлось', 'Измените запрос или сбросьте фильтры.') + '<button class="btn sm" data-act="clear">Сбросить фильтры</button>';
-  if (UI.view === 'list') return table([...L].sort((a, b) => closed(a) - closed(b) || order(a, b)));
-  return `<div class="bwrap"><button class="bnav l" data-act="bscroll" data-v="-1" aria-label="Столбцы левее" hidden>${ico('<path d="M12 4l-6 6 6 6"/>')}</button><div class="board" tabindex="0" role="region" aria-label="Доска задач">${COLS.map(([name, ss]) => {
-    let c = L.filter((t) => ss.includes(t.status)).sort(name === 'Сделано' ? (a, b) => (b.accepted || '').localeCompare(a.accepted || '') : order);
-    const n = c.length; if (name === 'Сделано' && !UI.allDone) c = c.slice(0, 8);
-    return `<section class="colm" data-col="${esc(ss[0])}" aria-label="${name}"><header>${pie(ss[0])}${name}<span>${n}</span></header><div>${c.map(card).join('')}${n > c.length ? `<button class="more" data-act="alldone">Показать ещё ${n - c.length}</button>` : ''}</div></section>`;
+  const L = filtered(), q = UI.q.trim().toLowerCase(), more = q && !UI.pick ? work().filter((t) => t.status === 'Сделано' && found(t, q)).length : 0;
+  const also = more ? `<p class="dim" style="margin-bottom:14px">Среди сделанных нашлось ещё: ${more}. <button class="link" data-act="indone">Показать</button></p>` : '';
+  if (!L.length) return also + empty('Ничего не нашлось', 'Измените запрос или сбросьте фильтры.') + '<button class="btn sm" data-act="clear">Сбросить фильтры</button>';
+  if (UI.view === 'list') return also + table([...L].sort((a, b) => closed(a) - closed(b) || order(a, b)));
+  return also + `<div class="bwrap"><button class="bnav l" data-act="bscroll" data-v="-1" aria-label="Столбцы левее" hidden>${ico('<path d="M12 4l-6 6 6 6"/>')}</button><div class="board" tabindex="0" role="region" aria-label="Доска задач">${COLS.map(([name, ss]) => {
+    const c = L.filter((t) => ss.includes(t.status)).sort(order);
+    return `<section class="colm" data-col="${esc(ss[0])}" aria-label="${name}"><header>${pie(ss[0])}${name}<span>${c.length}</span></header><div>${c.map(card).join('')}</div></section>`;
   }).join('')}</div><button class="bnav r" data-act="bscroll" data-v="1" aria-label="Столбцы правее" hidden>${ico('<path d="M8 4l6 6-6 6"/>')}</button></div>`;
 }
-const card = (t) => { const p = !closed(t) && cover(t); return `<article class="card" draggable="true" data-card="${esc(t.id)}">${p ? `<img src="${src(p)}" alt="" loading="lazy" draggable="false">` : ''}${title(t)}<footer>${bars(t.priority)}<span>${esc(first(t.designer) || 'Не назначен')}</span>${closed(t) ? `<span>${t.accepted ? 'принято ' + dm(t.accepted) : ''}</span>` : due(t)}</footer></article>`; };
+const card = (t) => { const p = cover(t), fx = fixNow(t); return `<article class="card${hot(t) ? ' hot' : ''}" draggable="true" data-card="${esc(t.id)}">${p ? `<img src="${src(p)}" alt="" loading="lazy" draggable="false">` : ''}${hot(t) ? '<b class="hotmark">Срочно</b>' : ''}${title(t)}${projOf(t) ? `<small class="ofp">${esc(inProj(t))}</small>` : ''}${fx ? `<small class="ofp">Правки, круг ${fx.n}</small>` : ''}<footer>${hot(t) ? '' : bars(t.priority)}<span>${esc(first(t.designer) || 'Не назначен')}</span>${due(t)}</footer></article>`; };
+function doneBody() {
+  const q = UI.dq.trim().toLowerCase(), off = UI.dn === 'off', all = work().filter((t) => t.status === (off ? 'Отменено' : 'Сделано') && (!q || found(t, q)) && (!UI.dd || t.designer === UI.dd) && (!UI.dt || t.type === UI.dt)).sort((a, b) => (b.accepted || '').localeCompare(a.accepted || '') || b.id.localeCompare(a.id, 'ru', { numeric: true }));
+  if (!all.length) return q || UI.dd || UI.dt ? empty('Ничего не нашлось', 'Измените запрос или сбросьте фильтры.') : empty(off ? 'Отменённых задач нет' : 'Сделанных задач пока нет', off ? 'Сюда попадают задачи, которые решили не делать.' : 'Сюда уходят задачи после приёмки, чтобы не занимать доску.');
+  const key = (t) => (off ? '' : mon(t.accepted)), L = UI.doneAll || q ? all : all.slice(0, 40);
+  return [...new Set(L.map(key))].map((m, i) => `<div class="sec${i ? '' : ' first-sec'}"><h2>${m ? mName(m) : off ? 'Отменены' : 'Без даты приёмки'}</h2><p>${all.filter((t) => key(t) === m).length}</p></div><div class="rows fin">${L.filter((t) => key(t) === m).map((t) => `<div class="row"><div class="t">${title(t)}${small(t.id, t.type, inProj(t))}</div><span class="opt">${esc(first(t.designer))}</span><span class="opt dim">${off ? '' : t.accepted ? 'принято ' + dm(t.accepted) : ''}</span><span class="end"><button class="btn sm" data-act="move" data-id="${esc(t.id)}" data-to="${off ? 'Ожидание' : 'В работе'}">${off ? 'Вернуть' : 'Вернуть в работу'}</button></span></div>`).join('')}</div>`).join('')
+    + (L.length < all.length ? `<button class="more" data-act="alldone">Показать ещё ${all.length - L.length}</button>` : '');
+}
 function photosBody() {
   const q = UI.pq.trim().toLowerCase();
-  const L = S.photos.filter((p) => (!UI.folder || p.folder === UI.folder) && (!q || [p.title, p.file, p.task, p.folder, ...p.tags].join(' ').toLowerCase().includes(q)));
+  const L = S.photos.filter((p) => !isRef(p) && (!UI.folder || p.folder === UI.folder) && (!q || [p.title, p.file, p.task, p.folder, ...p.tags].join(' ').toLowerCase().includes(q)));
   return L.length ? `<div class="photos">${L.map((p) => `<button class="ph" data-act="photo" data-id="${p.id}"><img src="${src(p)}" width="${p.w}" height="${p.h}" alt="" loading="lazy"><span>${esc(p.title)}</span></button>`).join('')}</div>` : empty('Фото не нашлось', 'Попробуйте другой тег или папку.');
 }
 
@@ -769,7 +827,7 @@ function render() {
   const wide = () => [...document.querySelectorAll('.board, .scroll, .gantt')], old = wide().map((e) => [e.scrollLeft, e.scrollTop]);
   $('#main').innerHTML = SCREENS[UI.screen](); fitBoard(); // сначала высота доски, иначе прокрутку некуда вернуть
   // тот же экран: прокрутка на месте; новый: сразу к текущему месяцу или дню
-  const view = [UI.screen, UI.rep, UI.cal, UI.cm, UI.year, UI.help, UI.view].join(), same = view === lastView; lastView = view;
+  const view = [UI.screen, UI.cal, UI.cm, UI.help, UI.view].join(), same = view === lastView; lastView = view;
   wide().forEach((e, i) => { if (same) [e.scrollLeft, e.scrollTop] = old[i] || [0, 0]; else { const c = e.querySelector('thead .cur, .gh .now'), h = e.querySelector('thead th, .gh span'); if (c) e.scrollLeft = c.offsetLeft - h.offsetWidth - (e.clientWidth - h.offsetWidth - c.offsetWidth) / 2; } });
   halftone(); fitBoard();
   if (UI.open) drawer();
@@ -809,26 +867,24 @@ function toast(msg, undo, act) {
   e.innerHTML = `<span>${esc(msg)}</span>${undo ? '<button data-act="undo">Отменить</button>' : act === 'retry' ? '<button data-act="retry">Повторить</button>' : ''}`;
   document.body.append(e); e.showPopover?.(); clearTimeout(toastT); toastT = setTimeout(() => e.remove(), act ? 6e4 : undo ? 7000 : 4500);
 }
-function commit(fn, msg) { if (CLOUD) { const before = coreOf(S); fn(); U = { before, after: coreOf(S) }; } else { undoSnap = JSON.stringify(S); fn(); } save(); render(); if (msg) toast(msg, true); }
+function commit(fn, msg, undo = true) { if (CLOUD) { const before = coreOf(S); fn(); U = undo ? { before, after: coreOf(S) } : null; } else { undoSnap = undo ? JSON.stringify(S) : null; fn(); } save(); render(); if (msg) toast(msg, undo); }
 const log = (t, text) => t.log.push({ d: today(), who: S.real || S.me, text });
 
 function setField(t, k, v) {
-  const L = { designer: 'Дизайнер', priority: 'Приоритет', deadline: 'Срок', acceptor: 'Принимает', planMonth: 'Месяц плана', mockupsPlan: 'Макеты, план', mockups: 'Макеты, факт', rounds: 'Раунды правок', report: 'В отчёте', created: 'Дата постановки', assigned: 'Назначение', started: 'Старт', submitted: 'Первая сдача', resubmitted: 'Сдача после правок', accepted: 'Дата приёмки', origDeadline: 'Исходный срок', type: 'Тип', subtype: 'Подтип', role: 'Роль', project: 'Проект', size: 'Сложность', title: 'Название', link: 'Папка на Диске', figma: 'Ссылка на Figma' };
+  const L = { designer: 'Дизайнер', priority: 'Приоритет', deadline: 'Срок', acceptor: 'Принимает', mockups: 'Макетов сделано', rounds: 'Кругов правок', report: 'В отчёте', created: 'Дата постановки', assigned: 'Назначение', started: 'Старт', submitted: 'Первая сдача', resubmitted: 'Сдача после правок', accepted: 'Дата приёмки', origDeadline: 'Исходный срок', type: 'Тип', subtype: 'Подтип', project: 'Проект', size: 'Сложность', title: 'Название', link: 'Папка на Диске', figma: 'Ссылка на Figma' };
   if (NUMS.includes(k)) { if (v !== '' && !/^\d+$/.test(v)) { render(); return toast('Нужно целое число от 0'); } v = v === '' ? null : +v; if (t[k] === v) return; }
   else if ((t[k] || '') === v) return;
   if (k === 'deadline' && t.deadline) return reschedule(t, v);
   const was = UI.screen === 'triage' && toTriage().includes(t);
   commit(() => {
-    t[k] = v; if (k === 'role' && v !== 'Подзадача') t.project = '';
-    if (k === 'project' && v) t.role = 'Подзадача';
-    if (k === 'designer') t.assigned = v ? today() : '';
-    const shown = /^\d{4}-\d\d-\d\d$/.test(v) ? dm(v) : k === 'planMonth' && v ? mName(v) : k === 'project' ? byId(v)?.title : v;
-    if (L[k]) log(t, `${L[k]}: ${shown || 'не указано'}`); else log(t, k === 'brief' ? 'Изменено ТЗ' : 'Изменён критерий приёмки');
+    t[k] = v; if (k === 'project') t.role = v ? 'Подзадача' : 'Задача';
+    if (k === 'designer') { t.assigned = v ? today() : ''; if (t.acceptor === v) t.acceptor = judgeFor(t.author, v); }
+    const shown = /^\d{4}-\d\d-\d\d$/.test(v) ? dm(v) : k === 'project' ? byId(v)?.title : v;
+    log(t, L[k] ? `${L[k]}: ${shown || 'не указано'}` : 'Изменено ТЗ');
   }, was && t.designer && (k === 'designer' ? t.priority : k === 'priority' && v) ? `Задача в очереди: ${first(t.designer)}` : 'Сохранено');
 }
 
-/* ---------- смена статуса: даты и раунды ставятся сами ---------- */
-const SENT = 'Сдано на приёмку', NOTE = 'Комментарий к сдаче: ';
+/* ---------- смена статуса: даты ставятся сами ---------- */
 // комментарий к последней сдаче, пока её не приняли и не вернули
 function noteOf(t) {
   if (t.status !== 'Согласование') return ''; let i = t.log.length - 1; while (i >= 0 && !t.log[i].text.startsWith(SENT)) i--;
@@ -837,38 +893,88 @@ function noteOf(t) {
 function move(id, to) {
   const t = byId(id); if (!t || t.status === to) return;
   const put = (extra, text, msg, note) => commit(() => { Object.assign(t, { status: to }, to !== 'Сделано' && { accepted: '' }, extra); log(t, text); if (note) log(t, NOTE + note); }, msg);
-  if (t.status === 'Бэклог' && (to === 'Новая' || to === 'Запланировано')) return launch(t);
+  const idle = t.status === 'Ожидание' || (paused(t) && !t.started); // дизайнер к задаче ещё не приступал
   if (to === 'Сделано' && t.designer === S.me && !isLead()) return toast('Свою работу принимает другой человек. Сдайте её на приёмку.');
-  if (['В работе', 'Согласование', 'Переделка'].includes(to) && !t.designer) return toast('Сначала назначьте дизайнера');
+  if (['В работе', 'Согласование'].includes(to) && !t.designer) return toast('Сначала назначьте дизайнера');
   if (to === 'В работе') {
-    const n = S.tasks.filter((x) => x.designer === t.designer && x.status === 'В работе').length;
-    return put({ started: t.started || today() }, 'Статус: в работе', n >= S.lists.limit ? `В работе уже ${n + 1}, а лимит ${S.lists.limit}` : 'Задача в работе');
+    const n = openT().filter((x) => x.designer === t.designer && x.status === 'В работе').length, back = closed(t);
+    const go_ = (v = {}) => put({ ...v, started: t.started || today() }, back ? 'Возвращена в работу' : 'Статус: в работе', n >= S.lists.limit ? `В работе уже ${n + 1}, а лимит ${S.lists.limit}` : back ? 'Задача снова в работе' : 'Задача в работе');
+    if (!idle || (t.subtype && t.size)) return go_();
+    return ask({ title: 'Взять в работу', text: t.title, ok: 'Взять в работу', fields: [
+      { k: 'subtype', l: 'Подтип', type: 'select', opts: SUBTYPES, val: t.subtype, req: true, msg: 'Выберите подтип' },
+      { k: 'size', l: 'Сложность', type: 'seg', opts: DATA.lists.sizes, val: t.size, req: true, msg: 'Выберите сложность' }], done: go_ });
   }
-  const had = t.link, hadF = t.figma || '';
+  if (to === 'Согласование' && idle) return toast('Сначала возьмите задачу в работу');
+  const had = t.link, hadF = t.figma || '', j = judge(t);
+  // есть ли что принимать, кроме ссылки: макеты, документы или файлы, которые ещё грузятся
+  const got = () => mocks(t).length || (CLOUD && (docsOf(t).some((x) => !isRef(x)) || UP.some((u) => u.t === t && !u.bad && !u.ref)));
   if (to === 'Согласование') return ask({
-    title: 'Сдать на приёмку', ok: 'Сдать', fields: [
-      { k: 'files', l: 'Файлы', type: 'files', val: [] },
+    title: fixNow(t) ? 'Сдать правки' : 'Сдать на приёмку', text: `Примет ${first(j)}`, ok: 'Сдать', fields: [
+      { k: 'files', l: 'Готовые макеты', type: 'files', val: [] },
       ...(hasFigma() ? [{ k: 'figma', l: 'Ссылка на Figma', type: 'url', val: hadF, ph: 'https://www.figma.com/…' }] : []),
-      { k: 'link', l: 'Ссылка на папку или файл на Диске', type: 'url', val: t.link, req: (v) => !pics(t).length && !(CLOUD && (docsOf(t).length || UP.some((u) => u.t === t && !u.bad))) && !v.files.length && !v.figma, msg: 'Приложите файлы или вставьте ссылку: на Figma или на Диск', hint: pics(t).length ? `К задаче уже приложено макетов: ${pics(t).length}` : '' },
-      { k: 'note', l: 'Комментарий', type: 'textarea', ph: 'Что сделано, на что посмотреть, где исходники' },
-      { k: 'acceptor', l: 'Кто принимает', type: 'select', opts: PEOPLE.filter((p) => p !== t.designer), val: t.acceptor || judge(t), req: true },
-      { k: 'rounds', l: 'Сколько было раундов правок', type: 'number', val: t.rounds ?? 0, req: true, hint: t.rounds ? 'Возвраты с приёмки уже посчитаны. Добавьте правки, о которых договорились в чате.' : 'Если правок не было, оставьте 0.' }],
-    done: (all) => { const { files, note, link, figma, ...v } = sortLinks(all, had); put({ ...v, ...(link !== had && { link }), ...(figma !== undefined && figma !== hadF && { figma }), rounds: +v.rounds, ...(t.submitted ? { resubmitted: today() } : { submitted: today() }) }, `${SENT}, принимает ${first(v.acceptor)}, раундов правок: ${+v.rounds}`, `Сдано. Решает ${first(v.acceptor)}`, note); sendFiles(t, files); },
+      { k: 'link', l: 'Ссылка на папку или файл на Диске', type: 'url', val: t.link, req: (v) => !got() && !v.files.length && !v.figma, bad: (v) => refs(t).length && v.link === had && !got() && !v.files.length && !v.figma, msg: 'Приложите файлы или вставьте ссылку: на Figma или на Диск', hint: mocks(t).length ? `К задаче уже приложено макетов: ${mocks(t).length}` : '' },
+      { k: 'note', l: 'Комментарий', type: 'textarea', ph: 'Что сделано, на что посмотреть, где исходники' }],
+    done: (all) => { const { files, note, link, figma } = sortLinks(all, had); put({ acceptor: j, rounds: t.rounds ?? 0, ...(link !== had && { link }), ...(figma !== undefined && figma !== hadF && { figma }), ...(t.submitted ? { resubmitted: today() } : { submitted: today() }) }, `${SENT}, принимает ${first(j)}`, `Сдано. Решает ${first(j)}`, note); sendFiles(t, files); },
   });
   if (to === 'Сделано') return ask({
-    title: 'Принять работу', text: t.title + (t.rounds == null ? '' : `. Раундов правок: ${t.rounds}`), ok: 'Принять', fields: [{ k: 'mockups', l: 'Сколько макетов сделано', type: 'number', val: t.mockups ?? (pics(t).length || ''), req: true, hint: 'Нужно для план-факта. Если это не макеты, поставьте 0.' }],
-    done: (v) => put({ mockups: +v.mockups, accepted: today(), acceptor: t.acceptor || S.me }, `Принято, макетов: ${v.mockups}`, 'Работа принята'),
-  });
-  if (to === 'Переделка') return ask({
-    title: 'Вернуть на правки', text: t.title, ok: 'Вернуть', fields: [{ k: 'reason', l: 'Причина', type: 'seg', opts: REASONS, req: true }, { k: 'note', l: 'Что поправить', type: 'textarea', req: true }],
-    done: (v) => put({ rounds: (t.rounds || 0) + 1, reason: v.reason }, `Правки, раунд ${(t.rounds || 0) + 1}. ${v.reason}: ${v.note}`, `Отправлено на правки: ${first(t.designer)}`),
+    title: 'Принять работу', text: t.title + (t.rounds ? `. Кругов правок: ${t.rounds}` : ''), ok: 'Принять', fields: [{ k: 'mockups', l: 'Сколько макетов сделано', type: 'number', val: t.mockups ?? (mocks(t).length || ''), req: true, hint: 'Нужно для отчёта. Если это не макеты, поставьте 0.' }],
+    done: (v) => put({ mockups: +v.mockups, accepted: today(), acceptor: t.acceptor || S.me, rounds: t.rounds ?? 0 }, `Принято, макетов: ${v.mockups}`, 'Работа принята и ушла в «Сделано»'),
   });
   if (to === 'Нужна информация' || to === 'Заблокировано') return ask({
     title: 'Поставить на паузу', text: t.title, ok: 'Поставить на паузу', fields: [{ k: 'to', l: 'Почему', type: 'seg', opts: [['Нужна информация', 'Нужна информация'], ['Заблокировано', 'Заблокировано']], val: to, req: true }, { k: 'note', l: 'Чего не хватает или что мешает', type: 'textarea', req: true, hint: t.author ? `Вопрос увидит ${first(t.author)}` : '' }],
     done: (v) => put({ status: v.to }, `${v.to}: ${v.note}`, 'Задача на паузе'),
   });
-  put(to === 'Сделано' ? {} : { accepted: '' }, `Статус: ${to.toLowerCase()}`, `Статус: ${to.toLowerCase()}`);
+  put({}, `Статус: ${to.toLowerCase()}`, `Статус: ${to.toLowerCase()}`);
 }
+// новый круг правок: счётчик и статус меняются сами, от человека нужен только текст
+const canFix = (t) => !['Ожидание', 'Отменено'].includes(t.status) && !!t.designer;
+function addFix(t) {
+  if (!canFix(t)) return toast('Правки можно добавить, когда задачу взяли в работу');
+  ask({
+    title: `Правки, круг ${(t.rounds || 0) + 1}`, text: t.title, ok: 'Добавить правки', fields: [
+      { k: 'note', l: 'О чём правки', type: 'textarea', req: true, msg: 'Напишите, что поправить', ph: 'Что поправить и как должно быть' },
+      { k: 'files', l: 'Референсы к правкам', type: 'files', val: [] }],
+    done: ({ note, files }) => {
+      const n = (t.rounds || 0) + 1; // пока форма была открыта, круг мог добавить кто-то ещё
+      commit(() => { Object.assign(t, { rounds: n, status: 'В работе', accepted: '', started: t.started || today() }); log(t, `Правки, круг ${n}: ${note}`); }, `Круг правок ${n} добавлен. Задача в работе: ${first(t.designer)}`);
+      sendFiles(t, files, REFS);
+    },
+  });
+}
+
+/* ---------- проекты и идеи ---------- */
+function editProj(p) {
+  ask({
+    title: p ? 'Изменить проект' : 'Новый проект', ok: p ? 'Сохранить' : 'Создать', fields: [
+      { k: 'title', l: 'Название', val: p?.title || '', req: true, ph: 'Например, брендбук' }, { k: 'brief', l: 'О чём проект', type: 'textarea', val: p?.brief || '' }],
+    done: (v) => {
+      if (p) { if (p.title !== v.title || p.brief !== v.brief) commit(() => { Object.assign(p, v); log(p, 'Проект изменён'); }, 'Сохранено'); return; }
+      const n = blank({ ...v, role: 'Проект' }); commit(() => { log(n, 'Проект создан'); S.tasks.push(n); UI.pj[n.id] = 1; }, 'Проект создан. Добавьте в него задачи');
+    },
+  });
+}
+function endProj(p) {
+  const left = tasksOf(p).filter((t) => !closed(t)).length, end = () => commit(() => { p.status = 'Сделано'; p.accepted = today(); log(p, 'Проект завершён'); }, 'Проект завершён');
+  if (left) ask({ title: 'Завершить проект', text: `В нём ещё не ${plural(left, 'готова', 'готовы', 'готово')} ${left} ${plural(left, 'задача', 'задачи', 'задач')}. Они останутся в работе, а проект уйдёт в завершённые.`, ok: 'Завершить', fields: [], done: end }); else end();
+}
+const backProj = (p) => commit(() => { p.status = 'В работе'; p.accepted = ''; log(p, 'Проект снова в текущих'); }, 'Проект снова в текущих');
+const delProj = (p) => commit(() => { p.status = 'Отменено'; log(p, 'Проект удалён'); }, 'Проект удалён');
+// раньше проектом называли и одиночную работу: возвращаем её в задачи
+function toTask(p) {
+  commit(() => { p.role = 'Задача'; if (p.status === 'Бэклог') p.status = 'Ожидание'; log(p, 'Проект стал обычной задачей'); }, 'Теперь это обычная задача'); UI.open = p.id; drawer(); $('#drawer').scrollTop = 0;
+}
+const ideaBy = (id) => S.ideas.find((i) => i.id === id);
+function editIdea(i) {
+  ask({
+    title: i ? 'Изменить идею' : 'Новая идея', ok: i ? 'Сохранить' : 'Записать', fields: [
+      { k: 'title', l: 'Идея', val: i?.title || '', req: true, ph: 'Коротко, в одну строку' }, { k: 'text', l: 'Подробности', type: 'textarea', val: i?.text || '', ph: 'Зачем это нужно, примеры, ссылки' }],
+    done: (v) => {
+      if (i) { if (i.title !== v.title || i.text !== v.text) commit(() => Object.assign(i, v), 'Сохранено'); return; }
+      const n = Math.max(0, ...S.ideas.map((x) => +(/^И-(\d+)$/.exec(x.id)?.[1] || 0))) + 1; commit(() => S.ideas.push({ id: 'И-' + String(n).padStart(4, '0'), ...v, author: S.me, d: today() }), 'Идея в банке');
+    },
+  });
+}
+const delIdea = (i) => commit(() => { S.ideas = S.ideas.filter((x) => x !== i); }, 'Идея удалена');
 
 /* ---------- формы ---------- */
 let F = null; const NOT_FIGMA = 'Это не ссылка на Figma: в ней должно быть figma.com';
@@ -889,13 +995,14 @@ function drawForm() {
   const d = $('#modal');
   d.innerHTML = `<form novalidate data-form="ask"><button type="button" class="x" data-act="close" aria-label="Закрыть">${X}</button><h2>${esc(F.title)}</h2>${F.text ? `<p class="dim">${esc(F.text)}</p>` : ''}${F.fields.map((f) => { const a = [f].flat().filter((x) => !x.when || x.when(F.v)); return a.length > 1 ? `<div class="two">${a.map(field).join('')}</div>` : a.map(field).join(''); }).join('')}<div class="fend"><button class="btn go">${esc(F.ok)}</button><button type="button" class="btn" data-act="close">Отмена</button></div></form>`;
 }
-function ask(o) { F = { ...o, v: {}, err: {} }; o.fields.flat().forEach((f) => { F.v[f.k] = f.val ?? ''; }); drawForm(); const d = $('#modal'); if (!d.open) d.showModal(); d.querySelector('input, textarea, select, .seg button')?.focus(); }
+function ask(o) { F = { ...o, v: {}, err: {} }; o.fields.flat().forEach((f) => { F.v[f.k] = f.val ?? ''; }); drawForm(); const d = $('#modal'); if (!d.open) d.showModal(); (d.querySelector('input, textarea, select') || d.querySelector('.seg button, .btn'))?.focus(); }
 function submitForm() {
   F.err = {};
   for (const f of live()) {
     if (f.type === 'files') continue;
     const v = String(F.v[f.k] ?? '').trim(); F.v[f.k] = v;
     if (need(f) && !v) F.err[f.k] = f.msg || 'Заполните это поле';
+    else if (f.bad?.(F.v)) F.err[f.k] = f.msg; // в папке задачи лежат одни референсы
     else if (f.type === 'url' && v && !url(v)) F.err[f.k] = 'Ссылка должна начинаться с https://';
     else if (f.k === 'figma' && v && !isFigma(v)) F.err[f.k] = NOT_FIGMA;
     else if (f.type === 'number' && v && !/^\d+$/.test(v)) F.err[f.k] = 'Нужно целое число от 0';
@@ -905,58 +1012,66 @@ function submitForm() {
   const v = {}; live().forEach((f) => { v[f.k] = F.v[f.k]; }); const done = F.done; F.sent = true; $('#modal').close(); done(v);
 }
 const nextId = () => 'Д-' + String(Math.max(0, ...S.tasks.map((t) => +(/^Д-(\d+)$/.exec(t.id)?.[1] || 0))) + 1).padStart(4, '0');
-const blank = (o) => ({ id: nextId(), title: '', designer: '', status: 'Новая', priority: '', deadline: '', role: 'Задача', project: '', type: '', subtype: '', size: '', planMonth: '', mockupsPlan: null, mockups: null, assigned: '', origDeadline: '', author: S.me, acceptor: '', created: today(), started: '', submitted: '', resubmitted: '', accepted: '', rounds: null, reason: '', link: '', brief: '', criterion: '', figma: '', report: 'Включить', ytPriority: '', tracker: false, log: [], ...o });
-function newTask(role = 'Задача') {
-  const pr = S.tasks.filter((t) => t.role === 'Проект' && !closed(t)).map((t) => [t.id, t.title]);
+const blank = (o) => ({ id: nextId(), title: '', designer: '', status: 'Ожидание', priority: '', deadline: '', role: 'Задача', project: '', type: '', subtype: '', size: '', mockups: null, assigned: '', origDeadline: '', author: S.me, acceptor: '', created: today(), started: '', submitted: '', resubmitted: '', accepted: '', rounds: null, link: '', brief: '', figma: '', report: 'Включить', ytPriority: '', tracker: false, log: [], ...o });
+const projOpts = (t) => S.tasks.filter((p) => isP(p) && (!closed(p) || p.id === t?.project)).map((p) => [p.id, p.title]).sort((a, b) => a[1].localeCompare(b[1], 'ru'));
+// from: проект, из которого добавляют задачу, или идея, из которой её делают
+function newTask({ project = '', idea = null } = {}) {
   ask({
-    title: 'Новая задача', ok: 'Поставить', fields: [
-      { k: 'title', l: 'Что нужно сделать', req: true, ph: 'Например, баннер на открытие салона' },
-      { k: 'role', l: 'Что это', type: 'seg', opts: ROLES, val: role, req: true },
-      { k: 'project', l: 'К какому проекту', type: 'select', opts: pr, req: true, when: (v) => v.role === 'Подзадача', msg: 'Выберите проект' },
-      [{ k: 'type', l: 'Тип', type: 'select', opts: TYPES, req: true, msg: 'Выберите тип' }, { k: 'subtype', l: 'Подтип', type: 'select', opts: SUBTYPES, empty: 'Не указан' }],
-      { k: 'status', l: 'Когда делать', type: 'seg', opts: [['Новая', 'В работу'], ['Бэклог', 'Идея на потом']], val: 'Новая', req: true },
-      [{ k: 'designer', l: 'Дизайнер', type: 'select', opts: DESIGNERS, val: isDes() ? S.me : '', empty: 'Решит Хана' }, { k: 'deadline', l: 'Срок', type: 'date' }],
-      ...(canPrio() ? [{ k: 'priority', l: 'Приоритет', type: 'select', opts: PRIOS, empty: 'Не задан' }] : []),
-      { k: 'mockupsPlan', l: 'Сколько макетов', type: 'number' },
-      { k: 'acceptor', l: 'Кто принимает', type: 'select', opts: PEOPLE, val: isDes() ? '' : S.me, req: true, msg: 'Без принимающего задача зависнет на согласовании' },
-      { k: 'brief', l: 'ТЗ', type: 'textarea', ph: 'Размеры, тексты, где будет использоваться' },
-      { k: 'criterion', l: 'Как поймём, что готово', ph: 'Например, 3 размера баннера и исходник в Figma' },
-      { k: 'files', l: 'Материалы', type: 'files', val: [] },
-      ...(hasFigma() ? [{ k: 'figma', l: 'Ссылка на Figma', type: 'url', ph: 'https://www.figma.com/…' }] : []),
-      { k: 'link', l: 'Папка на Диске', type: 'url', ph: 'https://drive.google.com/…', hint: CLOUD ? 'Если оставить пустым, папка создастся сама вместе с первым файлом.' : '' }],
-    done: (all) => { const { files, ...v } = sortLinks(all), t = blank({ ...v, mockupsPlan: v.mockupsPlan === '' ? null : +v.mockupsPlan, assigned: v.designer ? today() : '' }); commit(() => { log(t, 'Задача поставлена'); S.tasks.push(t); }, `Поставлена ${t.id}. ${t.status === 'Бэклог' ? 'Лежит в бэклоге' : !t.designer ? 'Хана назначит дизайнера' : t.priority ? 'Уже в очереди' : canPrio() ? 'В очереди, приоритет не задан' : 'Приоритет зададут Хана или дизайнер'}`); sendFiles(t, files); },
+    title: idea ? 'Задача из идеи' : 'Новая задача', ok: 'Поставить', fields: [
+      { k: 'kind', l: 'Какая задача', type: 'seg', opts: [['plain', 'Обычная задача'], ['hot', 'Срочная задача']], val: 'plain', req: true, hint: 'Срочная встанет первой в очереди дизайнера.' },
+      { k: 'title', l: 'Название', val: idea?.title || '', req: true, ph: 'Например, баннер на открытие салона' },
+      { k: 'brief', l: 'ТЗ', type: 'textarea', val: idea?.text || '', req: true, msg: 'Опишите, что нужно сделать', ph: 'Размеры, тексты, где будет использоваться' },
+      [{ k: 'type', l: 'Тип', type: 'select', opts: TYPES, val: TYPES.includes(idea?.type) ? idea.type : '', req: true, msg: 'Выберите тип' }, { k: 'designer', l: 'Дизайнер', type: 'select', opts: DESIGNERS, val: DESIGNERS.includes(idea?.designer) ? idea.designer : isDes() ? S.me : '', req: true, msg: 'Выберите дизайнера' }],
+      [{ k: 'deadline', l: 'Срок', type: 'date', val: idea?.deadline >= today() ? idea.deadline : '', req: true, msg: 'Укажите срок' }, { k: 'project', l: 'Проект', type: 'select', opts: projOpts(), val: project, empty: 'Без проекта' }],
+      ...(canPrio() ? [{ k: 'priority', l: 'Приоритет', type: 'select', opts: PRIOS.slice(1), empty: 'Не задан', when: (v) => v.kind !== 'hot' }] : []),
+      { k: 'files', l: REFS, type: 'files', val: [] },
+      ...(hasFigma() ? [{ k: 'figma', l: 'Ссылка на Figma', type: 'url', ph: 'https://www.figma.com/…' }] : [])],
+    done: ({ files, kind, ...v }) => {
+      const now = kind === 'hot', t = blank({ ...v, priority: now ? HOT : v.priority || '', role: v.project ? 'Подзадача' : 'Задача', acceptor: judgeFor(S.me, v.designer), assigned: today() });
+      if (idea) t.idea = idea.id;
+      commit(() => { log(t, idea ? 'Задача поставлена из банка идей' : 'Задача поставлена'); S.tasks.push(t); if (idea) S.ideas = S.ideas.filter((x) => x.id !== idea.id); if (v.project) UI.pj[v.project] = 1; }, now ? `Срочная задача первая в очереди: ${first(t.designer)}` : `Задача в очереди: ${first(t.designer)}${t.priority || canPrio() ? '' : '. Приоритет зададут Хана или дизайнер'}`, !idea);
+      sendFiles(t, files, REFS);
+    },
   });
 }
 
 /* ---------- карточка задачи ---------- */
+// раздел с файлами: макеты и референсы лежат отдельно
+function fileBox(t, ref) {
+  const P = ref ? refs(t) : mocks(t), key = t.id + (ref ? '/ref' : ''), all = UI.allPics === key, r = ref ? ' data-ref="1"' : '';
+  const strip = P.length ? `<div class="strip">${(all ? P : P.slice(0, 12)).map((p) => `<button data-act="photo" data-id="${p.id}" title="${esc(p.file)}">${!p.data && IMG[p.id] === '' ? `<span class="nopic">${esc(p.file)}</span>` : `<img src="${src(p)}" alt="${esc(p.title)}">`}</button>`).join('')}</div>${P.length > 12 && !all ? `<button class="more" data-act="allpics" data-id="${esc(key)}">Показать ещё ${P.length - 12}</button>` : ''}` : '';
+  return `<section class="fbox" data-box="${ref ? 'ref' : 'mock'}"><h3 class="dsec">${ref ? REFS : 'Макеты'}</h3>${strip}${CLOUD ? docList(t, ref, key) : ''}<div class="filebar"><button class="btn sm" data-act="pick"${r} data-id="${esc(t.id)}">${PLUS}${ref ? 'Добавить референсы' : 'Загрузить макеты'}</button>${CLOUD ? `<button class="btn sm folderbtn" data-act="pick" data-dir="1"${r} data-id="${esc(t.id)}">Загрузить папку</button>` : ''}<span class="dim">или перетащите сюда</span></div></section>`;
+}
 function drawer() {
-  const t = byId(UI.open), d = $('#drawer'); if (!t) { UI.open = null; d.close(); return; }
-  const y = d.scrollTop, P = pics(t), s = t.role === 'Проект' ? stages(t) : [], projects = S.tasks.filter((p) => p.role === 'Проект' && p.id !== t.id).map((p) => [p.id, p.title]);
-  const lvl = { 'Бэклог': 0, 'Новая': 1, 'Запланировано': 1, 'В работе': 2, 'Нужна информация': 2, 'Заблокировано': 2, 'Переделка': 2, 'Согласование': 3, 'Сделано': 4 }[t.status] ?? 0;
+  const t = byId(UI.open), d = $('#drawer'); if (!t || isP(t)) { UI.open = null; d.close(); return; }
+  const y = d.scrollTop, C = circles(t), p = projOf(t), id = esc(t.id);
+  const lvl = { 'Ожидание': 1, 'В работе': 2, 'Нужна информация': 2, 'Заблокировано': 2, 'Согласование': 3, 'Сделано': 4 }[t.status] ?? 0;
   const path = [['Поставлена', t.created], ['В работе', t.started], ['На приёмке', t.resubmitted || t.submitted], ['Принята', t.accepted]];
-  const b = (to, l, go) => `<button class="btn sm ${go ? 'go' : ''}" data-act="move" data-id="${esc(t.id)}" data-to="${to}">${l}</button>`;
-  const A = { 'Бэклог': b('Новая', 'Запустить', 1), 'Новая': b('В работе', 'Взять в работу', 1) + b('Запланировано', 'Запланировать') + b('Бэклог', 'Отложить в бэклог'), 'Запланировано': b('В работе', 'Взять в работу', 1), 'В работе': b('Согласование', 'Сдать на приёмку', 1) + b('Нужна информация', 'Не хватает информации'), 'Переделка': b('Согласование', 'Сдать правки', 1) + b('Нужна информация', 'Не хватает информации'), 'Согласование': b('Сделано', 'Принять', 1) + b('Переделка', 'Вернуть на правки'), 'Нужна информация': b('В работе', 'Вернуть в работу', 1), 'Заблокировано': b('В работе', 'Вернуть в работу', 1), 'Сделано': b('Переделка', 'Открыть заново'), 'Отменено': b('Новая', 'Вернуть', 1) }[t.status] || '';
-  const sel = (k, l, o, e, dis) => `<label class="f"><span>${l}</span><select data-set="${k}" data-id="${esc(t.id)}"${dis ? ' disabled' : ''}>${opts(o, t[k], e)}</select>${dis || ''}</label>`;
+  const b = (to, l, go) => `<button class="btn sm ${go ? 'go' : ''}" data-act="move" data-id="${id}" data-to="${to}">${l}</button>`, plus = `<button class="btn sm" data-act="fix" data-id="${id}">${PLUS}Добавить правки</button>`, ask_ = b('Нужна информация', 'Не хватает информации');
+  const A = { 'Ожидание': b('В работе', 'Взять в работу', 1) + ask_, 'В работе': b('Согласование', fixNow(t) ? 'Сдать правки' : 'Сдать на приёмку', 1) + ask_, 'Согласование': b('Сделано', 'Принять', 1) + plus, 'Нужна информация': b('В работе', 'Вернуть в работу', 1), 'Заблокировано': b('В работе', 'Вернуть в работу', 1), 'Сделано': b('В работе', 'Вернуть в работу', 1), 'Отменено': b('Ожидание', 'Вернуть', 1) }[t.status] || '';
+  // пустой вариант есть, только пока поле не заполнено: обязательное обратно не стереть
+  const sel = (k, l, o, e, dis) => `<label class="f"><span>${l}</span><select data-set="${k}" data-id="${id}"${dis ? ' disabled' : ''}>${opts(o, t[k], t[k] ? null : e)}</select>${dis || ''}</label>`, own = (L, v) => (v && !L.includes(v) ? [...L, v] : L);
   const hist = [t.created && [t.created, `Поставлена${t.author ? ', автор: ' + first(t.author) : ''}`], !t.log.length && t.started && [t.started, 'Начало работы'], !t.log.length && t.submitted && [t.submitted, 'Первая сдача'], !t.log.length && t.accepted && [t.accepted, 'Принята']].filter(Boolean);
-  d.innerHTML = `<div class="dwrap"><div class="dtop"><span>${esc(t.id)}</span>${st(t.status)}${t.tracker ? `<a class="link" href="https://tracker.yandex.ru/${esc(t.id)}" target="_blank" rel="noopener">Открыть в Трекере</a>` : ''}<button class="x" data-act="closedrawer" aria-label="Закрыть">${X}</button></div>
-    <textarea class="dtitle" rows="1" data-set="title" data-id="${esc(t.id)}" aria-label="Название">${esc(t.title)}</textarea>
+  d.innerHTML = `<div class="dwrap"><div class="dtop"><span>${id}</span>${st(t.status)}${hot(t) ? '<b class="hotmark">Срочно</b>' : ''}${t.tracker ? `<a class="link" href="https://tracker.yandex.ru/${id}" target="_blank" rel="noopener">Открыть в Трекере</a>` : ''}<button class="x" data-act="closedrawer" aria-label="Закрыть">${X}</button></div>
+    <textarea class="dtitle" rows="1" data-set="title" data-id="${id}" aria-label="Название">${esc(t.title)}</textarea>${p ? `<p class="dproj"><button class="link" data-act="open" data-id="${esc(p.id)}">${esc(inProj(t))}</button></p>` : ''}
     <ol class="path">${path.map(([l, dt], i) => `<li class="${i < lvl ? 'on' : ''}">${l}<small>${dt && (i < lvl || !i) ? dm(dt) : ''}</small></li>`).join('')}</ol>
     ${problem(t) ? `<p class="hint">${esc(problem(t).msg)}</p>` : ''}<div class="dacts">${A}</div>
-    ${noteOf(t) ? `<h3 class="dsec up">Комментарий к сдаче</h3><p class="quote">${esc(noteOf(t))}</p>` : ''}
-    <h3 class="dsec up">ТЗ</h3>${t.tracker && t.brief.length < 100 ? `<p class="dim tznote">Полное ТЗ в таблицу не переносили. <a class="link" href="https://tracker.yandex.ru/${esc(t.id)}" target="_blank" rel="noopener">Посмотреть в Трекере</a></p>` : ''}<textarea class="tz" data-set="brief" data-id="${esc(t.id)}" aria-label="ТЗ" rows="${Math.min(12, Math.max(2, t.brief.split('\n').reduce((a, x) => a + Math.max(1, Math.ceil(x.length / 66)), 0)))}" placeholder="ТЗ не заполнено. Размеры, тексты, где будет использоваться">${esc(t.brief)}</textarea>
-    <div class="props">${sel('designer', 'Дизайнер', DESIGNERS, 'Не назначен')}
-      ${sel('priority', 'Приоритет', PRIOS, 'Не задан', canPrio() ? '' : '<small>Задают Хана и дизайнеры</small>')}
-      <label class="f"><span>Срок</span><input type="date" data-set="deadline" data-id="${esc(t.id)}" value="${t.deadline}">${late(t) ? `<small class="alert">${dueText(t)}</small>` : ''}${t.origDeadline ? `<small>Был: ${dm(t.origDeadline)}</small>` : ''}</label>
-      ${sel('acceptor', 'Кто принимает', PEOPLE, 'Не указан')}
-      ${sel('type', 'Тип', TYPES, 'Не указан')}${sel('subtype', 'Подтип', SUBTYPES, 'Не указан')}
-      ${sel('size', 'Сложность', DATA.lists.sizes, 'Без оценки')}${t.deadline ? `<label class="f"><span>Месяц плана</span><select disabled>${opts([[planOf(t), mName(planOf(t))]], planOf(t))}</select><small>Берётся из срока</small></label>` : sel('planMonth', 'Месяц плана', mOpts(t.planMonth), 'Подставится из срока')}${numF(t, 'mockupsPlan', 'Макеты, план')}${numF(t, 'mockups', 'Макеты, факт')}${t.role === 'Проект' ? '' : sel('project', 'Проект', projects, 'Без проекта')}</div>
-    ${t.role === 'Проект' ? `<h3 class="dsec">Этапы${s.length ? `, готово ${s.filter((x) => x.status === 'Сделано').length} из ${s.length}` : ''}</h3><ol class="stages">${s.map((x) => `<li>${pie(x.status)}${title(x)}<span>${esc(x.status)}</span></li>`).join('')}</ol><form class="addstage" data-form="stage" data-id="${esc(t.id)}"><input name="title" placeholder="Название этапа" aria-label="Новый этап" autocomplete="off"><button class="btn sm">Добавить этап</button></form>` : ''}
-    ${datesBox(t)}<h3 class="dsec">Файлы</h3>${P.length ? `<div class="strip">${(UI.allPics === t.id ? P : P.slice(0, 12)).map((p) => `<button data-act="photo" data-id="${p.id}" title="${esc(p.file)}">${!p.data && IMG[p.id] === '' ? `<span class="nopic">${esc(p.file)}</span>` : `<img src="${src(p)}" alt="${esc(p.title)}">`}</button>`).join('')}</div>${P.length > 12 && UI.allPics !== t.id ? `<button class="more" data-act="allpics" data-id="${esc(t.id)}">Показать ещё ${P.length - 12}</button>` : ''}` : ''}${CLOUD ? docList(t) + dirNote(t, P) : ''}<div id="upbox">${CLOUD ? upBox(t) : ''}</div>
-    <div class="filebar"><button class="btn sm" data-act="pick" data-id="${esc(t.id)}">Загрузить файлы</button>${CLOUD ? `<button class="btn sm folderbtn" data-act="pick" data-dir="1" data-id="${esc(t.id)}">Загрузить папку</button>` : ''}${url(t.link) && !isFigma(t.link) ? `<a class="link" href="${esc(t.link)}" target="_blank" rel="noopener">${dirOf(t) ? 'Открыть на Диске' : 'Открыть ссылку'}</a>` : ''}${url(figmaOf(t)) ? `<a class="link" href="${esc(figmaOf(t))}" target="_blank" rel="noopener">Открыть в Figma</a>` : ''}${t.link || figmaOf(t) ? '' : '<span class="dim">или перетащите в карточку</span>'}</div>
-    <label class="f" style="margin-bottom:14px"><span>Ссылка на Figma</span><input type="url" data-set="figma" data-id="${esc(t.id)}" value="${esc(t.figma || '')}" placeholder="${hasFigma() ? 'https://www.figma.com/…' : 'Появится, когда в таблице обновят Код.gs'}"${hasFigma() ? '' : ' disabled'}></label>
-    <label class="f"><span>Папка на Диске</span><input type="url" data-set="link" data-id="${esc(t.id)}" value="${esc(t.link)}" placeholder="${CLOUD ? 'Появится сама после первой загрузки' : 'https://drive.google.com/…'}"></label>
-    <h3 class="dsec">Как поймём, что готово</h3><textarea data-set="criterion" data-id="${esc(t.id)}" aria-label="Критерий приёмки" rows="2" style="min-height:62px" placeholder="Например, 3 размера баннера и исходник в Figma">${esc(t.criterion)}</textarea>
-    <h3 class="dsec">История${t.rounds ? `, правок: ${t.rounds}` : ''}</h3><ul class="log">${hist.map(([dd, x]) => `<li><time>${dm(dd)}</time><span>${esc(x)}</span></li>`).join('')}${t.log.map((l) => `<li><time>${dm(l.d)}</time><span>${esc(l.text)} <span class="dim">(${esc(first(l.who))})</span></span></li>`).join('')}</ul>${closed(t) ? '' : `<button class="more" data-act="move" data-id="${esc(t.id)}" data-to="Отменено">Отменить задачу</button>`}</div>`;
+    ${fixNow(t) ? `<h3 class="dsec up">Что поправить, круг ${fixNow(t).n}</h3><p class="quote">${esc(fixNow(t).text)}</p>` : ''}${noteOf(t) ? `<h3 class="dsec up">Комментарий к сдаче</h3><p class="quote">${esc(noteOf(t))}</p>` : ''}
+    <h3 class="dsec up">ТЗ</h3>${t.tracker && t.brief.length < 100 ? `<p class="dim tznote">Полное ТЗ в таблицу не переносили. <a class="link" href="https://tracker.yandex.ru/${id}" target="_blank" rel="noopener">Посмотреть в Трекере</a></p>` : ''}<textarea class="tz" data-set="brief" data-id="${id}" aria-label="ТЗ" rows="${Math.min(12, Math.max(2, t.brief.split('\n').reduce((a, x) => a + Math.max(1, Math.ceil(x.length / 66)), 0)))}" placeholder="ТЗ не заполнено. Размеры, тексты, где будет использоваться">${esc(t.brief)}</textarea>
+    <div class="props">${sel('designer', 'Дизайнер', own(DESIGNERS, t.designer), 'Не назначен')}
+      <label class="f"><span>Срок</span><input type="date" data-set="deadline" data-id="${id}" value="${t.deadline}">${late(t) ? `<small class="alert">${dueText(t)}</small>` : ''}${t.origDeadline ? `<small>Был: ${dm(t.origDeadline)}</small>` : ''}</label>
+      ${sel('type', 'Тип', own(TYPES, t.type), 'Не указан')}<label class="f"><span>Приоритет</span><select data-set="priority" data-id="${id}"${canPrio() ? '' : ' disabled'}>${opts(PRIOS, t.priority, 'Не задан')}</select>${canPrio() ? '' : '<small>Задают Хана и дизайнеры</small>'}</label>
+      ${sel('subtype', 'Подтип', own(SUBTYPES, t.subtype), 'Не указан')}${sel('size', 'Сложность', DATA.lists.sizes, 'Не указана')}
+      <label class="f"><span>Проект</span><select data-set="project" data-id="${id}">${opts(projOpts(t), p ? t.project : '', 'Без проекта')}</select></label>
+      <label class="f"><span>Кто принимает</span><select data-set="acceptor" data-id="${id}">${opts(own(PEOPLE, judge(t)).filter((x) => x !== t.designer), judge(t))}</select>${t.author ? `<small>От кого задача: ${esc(first(t.author))}</small>` : ''}</label>
+      ${closed(t) || t.mockups != null ? numF(t, 'mockups', 'Макетов сделано') : ''}</div>
+    ${canFix(t) || C.length ? `<section class="fixbox"><h3 class="dsec">Правки${t.rounds ? `, кругов: ${t.rounds}` : ''}</h3>${C.length ? `<ol>${C.map((c) => `<li><b>${c.n}</b><div><p>${esc(c.text)}</p><small>${esc([dm(c.d), first(c.who)].filter(Boolean).join(', '))}</small></div></li>`).join('')}</ol>` : t.rounds ? '' : '<p class="dim">Правок пока не было.</p>'}${canFix(t) ? `<button class="btn sm" data-act="fix" data-id="${id}">${PLUS}Добавить круг правок</button>` : ''}</section>` : ''}
+    ${fileBox(t, false)}${fileBox(t, true)}${CLOUD ? dirNote(t, pics(t)) : ''}<div id="upbox">${CLOUD ? upBox(t) : ''}</div>
+    <h3 class="dsec">Ссылки</h3><label class="f" style="margin-bottom:14px"><span>Ссылка на Figma</span><input type="url" data-set="figma" data-id="${id}" value="${esc(t.figma || '')}" placeholder="${hasFigma() ? 'https://www.figma.com/…' : 'Появится, когда в таблице обновят Код.gs'}"${hasFigma() ? '' : ' disabled'}></label>
+    <label class="f"><span>Папка на Диске</span><input type="url" data-set="link" data-id="${id}" value="${esc(t.link)}" placeholder="${CLOUD ? 'Появится сама после первой загрузки' : 'https://drive.google.com/…'}"></label>
+    ${(url(t.link) && !isFigma(t.link)) || url(figmaOf(t)) ? `<div class="filebar">${url(t.link) && !isFigma(t.link) ? `<a class="link" href="${esc(t.link)}" target="_blank" rel="noopener">${dirOf(t) ? 'Открыть на Диске' : 'Открыть ссылку'}</a>` : ''}${url(figmaOf(t)) ? `<a class="link" href="${esc(figmaOf(t))}" target="_blank" rel="noopener">Открыть в Figma</a>` : ''}</div>` : ''}
+    <h3 class="dsec">История</h3><ul class="log">${hist.map(([dd, x]) => `<li><time>${dm(dd)}</time><span>${esc(x)}</span></li>`).join('')}${t.log.map((l) => `<li><time>${dm(l.d)}</time><span>${esc(l.text)} <span class="dim">(${esc(first(l.who))})</span></span></li>`).join('')}</ul>
+    ${datesBox(t)}${closed(t) ? '' : `<button class="more" data-act="move" data-id="${id}" data-to="Отменено">Отменить задачу</button>`}</div>`;
   if (!d.open) d.showModal(); d.scrollTop = y;
   if (CLOUD) peek(t);
 }
@@ -967,20 +1082,20 @@ function lightbox() {
   const p = S.photos.find((x) => x.id === UI.photo), d = $('#light'); if (!p) return;
   d.innerHTML = `<button class="x" data-act="closelight" aria-label="Закрыть">${X}</button><div class="lgrid"><div class="lpic"><img src="${src(p)}" width="${p.w}" height="${p.h}" alt="${esc(p.title)}"></div><div class="linfo"><h2>${esc(p.title)}</h2><p class="dim">${esc(p.file)}<br>${esc([p.full, dm(p.date)].filter(Boolean).join(', '))}<br>Папка: ${esc(p.folder)}</p>
     <div class="f"><span>Теги, нажмите, чтобы убрать</span><div class="tags">${p.tags.map((t) => `<button class="tag" data-act="untag" data-v="${esc(t)}" aria-label="Убрать тег ${esc(t)}">${esc(t)}</button>`).join('')}</div><form data-form="tag" style="display:flex;gap:8px"><input name="tag" placeholder="Новый тег" aria-label="Новый тег" autocomplete="off"><button class="btn sm">Добавить</button></form></div>
-    <label class="f"><span>Задача</span><select id="ptask">${opts([...S.tasks].sort((a, b) => closed(a) - closed(b)).map((t) => [t.id, `${t.title} (${t.id})`]), p.task, 'Не привязано')}</select>${inDirs(p)}</label>
+    <label class="f"><span>Задача</span><select id="ptask">${opts(work().sort((a, b) => closed(a) - closed(b)).map((t) => [t.id, `${t.title} (${t.id})`]), p.task, 'Не привязано')}</select>${inDirs(p)}</label>
     <div class="fend">${p.task && byId(p.task) ? `<button class="btn go sm" data-act="fromphoto" data-id="${esc(p.task)}">Открыть задачу</button>` : ''}${CLOUD ? `<a class="btn sm" href="https://drive.google.com/file/d/${esc(p.id)}/view" target="_blank" rel="noopener">Открыть на Диске</a>` : `<a class="btn sm" download="${esc(p.title)}.jpg" href="${src(p)}">Скачать</a>`}</div></div></div>`;
   if (!d.open) d.showModal();
   // крупная версия с Диска, если браузер её отдаст; иначе остаётся превью
   if (CLOUD) { const big = new Image(), im = $('.lpic img'); big.onload = () => { if (big.naturalWidth > 300) im.src = big.src; }; big.src = `https://drive.google.com/thumbnail?id=${encodeURIComponent(p.id)}&sz=w1600`; }
 }
-async function upload(files, task = '') {
+async function upload(files, task = '', ref = false) {
   const add = [];
   for (const f of files) {
     if (!f.type.startsWith('image/')) continue;
-    try { const b = await createImageBitmap(f), k = Math.min(1, 600 / Math.max(b.width, b.height)), c = document.createElement('canvas'); c.width = Math.round(b.width * k); c.height = Math.round(b.height * k); const g = c.getContext('2d'); g.fillStyle = '#161616'; g.fillRect(0, 0, c.width, c.height); g.drawImage(b, 0, 0, c.width, c.height); add.push({ id: 'u' + Date.now() + add.length, title: f.name.replace(/\.[^.]+$/, ''), file: f.name, folder: UI.folder || 'Новые', tags: [], task, w: c.width, h: c.height, full: `${b.width} × ${b.height}`, date: today(), data: c.toDataURL('image/jpeg', .74) }); } catch { /* битый файл пропускаем */ }
+    try { const b = await createImageBitmap(f), k = Math.min(1, 600 / Math.max(b.width, b.height)), c = document.createElement('canvas'); c.width = Math.round(b.width * k); c.height = Math.round(b.height * k); const g = c.getContext('2d'); g.fillStyle = '#161616'; g.fillRect(0, 0, c.width, c.height); g.drawImage(b, 0, 0, c.width, c.height); add.push({ id: 'u' + Date.now() + add.length, title: f.name.replace(/\.[^.]+$/, ''), file: f.name, folder: ref ? REFS : UI.folder || 'Новые', tags: [], task, w: c.width, h: c.height, full: `${b.width} × ${b.height}`, date: today(), data: c.toDataURL('image/jpeg', .74) }); } catch { /* битый файл пропускаем */ }
   }
   if (!add.length) return toast('Не получилось прочитать файлы. Подойдут JPG, PNG и WebP.');
-  commit(() => { S.photos.unshift(...add); }, `Загружено: ${add.length} фото`);
+  commit(() => { S.photos.unshift(...add); }, `Загружено: ${add.length} ${plural(add.length, 'файл', 'файла', 'файлов')}`);
 }
 
 /* ---------- выбор и перетаскивание файлов ---------- */
@@ -1004,7 +1119,8 @@ async function unpack(dt) {
   };
   for (const e of E) await walk(e, ''); return out;
 }
-const sendFiles = (t, files) => { if (files?.length) (CLOUD ? sendCloud(t, files) : upload(files.map((x) => x.f), t.id)); };
+// where: '' макеты, REFS референсы. Референсы ложатся в свою папку внутри папки задачи
+const sendFiles = (t, files, where = '') => { if (!files?.length) return; if (CLOUD) sendCloud(t, where ? files.map((x) => ({ ...x, dir: x.dir ? `${where}/${x.dir}` : where })) : files); else upload(files.map((x) => x.f), t.id, !!where); };
 const addFiles = (k, L) => { F.v[k] = [...F.v[k], ...L]; F.err = {}; drawForm(); $('#f-' + k)?.focus(); };
 let inner = false; document.addEventListener('dragstart', () => { inner = true; }, true); document.addEventListener('dragend', () => { inner = false; }, true); // картинку с самой страницы загружать не нужно
 const zone = (e) => { if (inner || ![...(e.dataTransfer?.types || [])].includes('Files')) return undefined; const d = e.target.closest?.('#modal, #drawer'); return d && (d.id === 'drawer' ? UI.open : live().some((f) => f.type === 'files')) ? d : null; };
@@ -1012,14 +1128,18 @@ const unmark = () => document.querySelectorAll('.dropping').forEach((x) => x.cla
 document.addEventListener('dragover', (e) => { const z = zone(e); if (z === undefined) return; e.preventDefault(); e.dataTransfer.dropEffect = z ? 'copy' : 'none'; if (!z || !z.classList.contains('dropping')) unmark(); z?.classList.add('dropping'); });
 document.addEventListener('dragleave', (e) => { if (!e.relatedTarget) unmark(); });
 document.addEventListener('drop', (e) => { const z = zone(e); if (z === undefined) return; e.preventDefault(); unmark(); if (!z) return; const t = z.id === 'drawer' ? byId(UI.open) : null, form = F, k = t ? '' : live().find((f) => f.type === 'files').k;
-  unpack(e.dataTransfer).then((L) => { L = useful(L); if (!L.length) return; if (t) sendFiles(t, L); else if (F === form && $('#modal').open) addFiles(k, L); }, () => toast('Не получилось прочитать папку. Попробуйте кнопку «Загрузить папку».')); });
+  // бросили на раздел, туда и кладём; мимо разделов: дизайнер приносит макеты, остальные референсы
+  const box = e.target.closest?.('[data-box]')?.dataset.box, where = t && (box ? box === 'ref' : t.designer !== S.me) ? REFS : '';
+  unpack(e.dataTransfer).then((L) => { L = useful(L); if (!L.length) return; if (t) sendFiles(t, L, where); else if (F === form && $('#modal').open) addFiles(k, L); }, () => toast('Не получилось прочитать папку. Попробуйте кнопку «Загрузить папку».')); });
 
 /* ---------- события ---------- */
 const ACT = {
-  open: (e) => { $('#light').close(); UI.open = e.dataset.id; $('#drawer').scrollTop = 0; drawer(); $('#drawer').scrollTop = 0; },
-  move: (e) => move(e.dataset.id, e.dataset.to),
-  addto: (e) => { UI.addTo = e.dataset.id; render(); $('.proj .addstage input')?.focus(); },
-  new: () => newTask(), newproj: () => newTask('Проект'),
+  open: (e) => { const id = e.dataset.id, p = byId(id); $('#light').close(); if (p && isP(p)) { UI.open = null; $('#drawer').close(); UI.pj[id] = 1; if (UI.screen !== 'projects') { mark('projects'); UI.screen = 'projects'; } render(); $('#pj-' + CSS.escape(id))?.scrollIntoView({ block: 'center' }); return; } UI.open = id; $('#drawer').scrollTop = 0; drawer(); $('#drawer').scrollTop = 0; },
+  move: (e) => move(e.dataset.id, e.dataset.to), fix: (e) => addFix(byId(e.dataset.id)),
+  new: () => newTask(), addin: (e) => newTask({ project: e.dataset.id }),
+  newproj: () => editProj(), editproj: (e) => editProj(byId(e.dataset.id)), endproj: (e) => endProj(byId(e.dataset.id)), backproj: (e) => backProj(byId(e.dataset.id)), delproj: (e) => delProj(byId(e.dataset.id)), totask: (e) => toTask(byId(e.dataset.id)),
+  ptog: (e) => { UI.pj[e.dataset.id] = !UI.pj[e.dataset.id]; render(); },
+  newidea: () => editIdea(), editidea: (e) => editIdea(ideaBy(e.dataset.id)), delidea: (e) => delIdea(ideaBy(e.dataset.id)), launch: (e) => newTask({ idea: ideaBy(e.dataset.id) }),
   more: () => { UI.more = !UI.more; render(); },
   ui: (e) => { UI[e.dataset.k] = e.dataset.v; render(); },
   quick: (e) => { UI.quick = UI.quick === e.dataset.v ? '' : e.dataset.v; render(); },
@@ -1027,7 +1147,8 @@ const ACT = {
   who: (e) => { UI.designer = e.dataset.v; render(); },
   bscroll: (e) => { const b = $('.board'); b.scrollBy({ left: e.dataset.v * Math.max(276, b.clientWidth - 276), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); },
   view: (e) => { UI.view = e.dataset.v; render(); },
-  alldone: () => { UI.allDone = true; render(); },
+  alldone: () => { UI.doneAll = true; render(); },
+  indone: () => { Object.assign(UI, { dn: 'ok', dq: UI.q, dd: '', dt: '' }); mark('done'); UI.screen = 'done'; render(); scrollTo(0, 0); },
   clear: () => { Object.assign(UI, { q: '', fd: '', ft: '', fp: '', quick: '', pick: null }); render(); },
   tri: (e) => { UI.tri = e.dataset.v; render(); },
   prio: (e) => { const t = byId(e.dataset.id); setField(t, 'priority', t.priority === e.dataset.v ? '' : e.dataset.v); },
@@ -1035,7 +1156,7 @@ const ACT = {
   folder: (e) => { UI.folder = e.dataset.v; render(); },
   photo: (e) => { UI.photo = e.dataset.id; lightbox(); },
   fromphoto: (e) => ACT.open(e),
-  pick: (e) => { const k = e.dataset.field, t = byId(e.dataset.id); pickTo = (L) => { L = useful(L); if (L.length) { if (k) addFiles(k, L); else sendFiles(t, L); } }; pickers[e.dataset.dir ? 1 : 0].click(); },
+  pick: (e) => { const k = e.dataset.field, t = byId(e.dataset.id), where = e.dataset.ref ? REFS : ''; pickTo = (L) => { L = useful(L); if (L.length) { if (k) addFiles(k, L); else sendFiles(t, L, where); } }; pickers[e.dataset.dir ? 1 : 0].click(); },
   unfile: (e) => { const k = e.dataset.field; F.v[k] = packs(F.v[k]).filter((_, i) => i !== +e.dataset.v).flatMap(([, L]) => L); drawForm(); $('#f-' + e.dataset.field)?.focus(); },
   allpics: (e) => { UI.allPics = e.dataset.id; drawer(); },
   untag: (e) => { const p = S.photos.find((x) => x.id === UI.photo); commit(() => { p.tags = p.tags.filter((t) => t !== e.dataset.v); }, 'Тег убран'); lightbox(); },
@@ -1052,7 +1173,7 @@ document.addEventListener('click', (ev) => {
 document.addEventListener('input', (ev) => {
   const e = ev.target;
   if (e.dataset.k) F.v[e.dataset.k] = e.value;
-  if (e.dataset.q) { UI[e.dataset.q] = e.value; $('#body').innerHTML = { q: tasksBody, pq: photosBody, tq: archiveBody }[e.dataset.q](); fitBoard(); }
+  if (e.dataset.q) { UI[e.dataset.q] = e.value; $('#body').innerHTML = { q: tasksBody, pq: photosBody, tq: archiveBody, dq: doneBody }[e.dataset.q](); fitBoard(); }
 });
 document.addEventListener('change', (ev) => {
   const e = ev.target;
@@ -1061,12 +1182,10 @@ document.addEventListener('change', (ev) => {
   else if (e.id === 'ptask') { const p = S.photos.find((x) => x.id === UI.photo); commit(() => { p.task = e.value; }, e.value ? 'Фото привязано к задаче' : 'Фото отвязано'); lightbox(); }
   else if (e.dataset.f) { UI[e.dataset.f] = e.value; $('#body').innerHTML = tasksBody(); fitBoard(); }
   else if (e.dataset.ui) { UI[e.dataset.ui] = e.value; render(); }
-  else if (e.dataset.p) setPeriod(e.dataset.p, e.value);
-  else if (e.dataset.plan) { const v = e.value, { plan: k, m } = e.dataset; setTimeout(() => setPlan(m, k, v)); }
   else if (e.dataset.act === 'limit') setLimit(e.value);
   else if (e.dataset.set) {
-    const t = byId(e.dataset.id), v = e.value.trim();
-    if (e.dataset.set === 'title' && !v) { e.value = t.title; return toast('У задачи должно быть название'); }
+    const t = byId(e.dataset.id), v = e.value.trim(), must = { title: 'У задачи должно быть название', brief: 'У задачи должно быть ТЗ', deadline: 'У задачи должен быть срок. Выберите новую дату.' }[e.dataset.set];
+    if (must && !v && t[e.dataset.set]) { e.value = t[e.dataset.set]; return toast(must); }
     if ((e.dataset.set === 'link' || e.dataset.set === 'figma') && v && !url(v)) return toast('Ссылка должна начинаться с https://');
     if (e.dataset.set === 'figma' && v && !isFigma(v)) return toast(NOT_FIGMA);
     const k = e.dataset.set === 'link' && isFigma(v) && !t.figma && hasFigma() ? 'figma' : e.dataset.set; if (k !== e.dataset.set) e.value = t.link; setTimeout(() => setField(t, k, v));
@@ -1075,7 +1194,6 @@ document.addEventListener('change', (ev) => {
 document.addEventListener('submit', (ev) => {
   ev.preventDefault(); const f = ev.target, k = f.dataset.form;
   if (k === 'ask') submitForm();
-  if (k === 'stage') { const v = f.elements.title.value.trim(); if (!v) return f.elements.title.focus(); const p = byId(f.dataset.id); commit(() => { const t = blank({ title: v, role: 'Подзадача', project: p.id, type: p.type, designer: p.designer, acceptor: p.acceptor, status: p.status === 'Бэклог' ? 'Бэклог' : 'Новая' }); log(t, `Этап проекта «${p.title}»`); S.tasks.push(t); }, 'Этап добавлен'); (UI.open ? $('#drawer') : document).querySelector(`[data-form="stage"][data-id="${CSS.escape(p.id)}"] input`)?.focus(); }
   if (k === 'list') addToList(f);
   if (k === 'tag') { const v = f.elements.tag.value.trim().toLowerCase(), p = S.photos.find((x) => x.id === UI.photo); if (!v || p.tags.includes(v)) return; commit(() => p.tags.push(v), 'Тег добавлен'); lightbox(); $('[data-form="tag"] input')?.focus(); }
 });
@@ -1097,8 +1215,7 @@ if (!CLOUD) addEventListener('hashchange', () => show(location.hash.slice(1)));
 let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { halftone(); fitBoard(); }, 120); });
 document.addEventListener('scroll', (e) => { if (e.target.classList?.contains('board')) boardNav(); }, true);
 
-
-/* Листы таблицы: календарь, Гант, план, обзор, команда, проверка, списки, памятка, архив Трекера */
+/* Листы таблицы: календарь, Гант, отчёт, проверка, списки, памятка, архив Трекера */
 
 /* ---------- месяцы ---------- */
 const MFULL = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
@@ -1107,109 +1224,70 @@ const mName = (m) => (m ? `${MFULL[m.slice(5) - 1]} ${m.slice(0, 4)}` : '');
 const mShort = (m) => `${MSHORT[m.slice(5) - 1]} ${m.slice(0, 4)}`;
 function addM(m, n) { const k = +m.slice(0, 4) * 12 + +m.slice(5) - 1 + n; return `${Math.floor(k / 12)}-${String(k % 12 + 1).padStart(2, '0')}`; }
 const addD = (d, n) => new Date(Date.parse(d) + n * 864e5).toISOString().slice(0, 10);
-const months = (a, b) => { const r = []; for (let m = a; m <= b && r.length < 60; m = addM(m, 1)) r.push(m); return r; };
+const months = (a, b) => { const r = []; for (let m = a; m <= b && r.length < 120; m = addM(m, 1)) r.push(m); return r; };
 const lastDay = (m) => addD(addM(m, 1) + '-01', -1);
 const nowM = () => today().slice(0, 7);
 const mOpts = (cur, back = 3, fwd = 12) => { const L = months(addM(nowM(), -back), addM(nowM(), fwd)); if (cur && !L.includes(cur)) L.push(cur); return L.sort().map((m) => [m, mName(m)]); };
 
-/* ---------- расчёты: те же правила, что в таблице, только месяц плана берётся из срока (planOf) ---------- */
+/* ---------- расчёты: проекты в них не участвуют ---------- */
 const inAcc = (t) => !t.report || t.report === 'Включить';
 const mon = (d) => (d || '').slice(0, 7);
-const acc = () => S.tasks.filter(inAcc);
+const acc = () => work().filter(inAcc);
 const doneIn = (m) => acc().filter((t) => t.status === 'Сделано' && mon(t.accepted) === m);
-const isP = (t) => t.role === 'Проект', notP = (L) => L.filter((t) => !isP(t));
+// план месяца собирается сам: задачи, у которых в нём срок. Срочные в план не входят, их считаем отдельно
+const planned = (m) => acc().filter((t) => !hot(t) && t.status !== 'Отменено' && mon(t.deadline) === m);
+const hotIn = (m) => acc().filter((t) => hot(t) && t.status !== 'Отменено' && mon(t.created || t.assigned || t.started || t.deadline) === m);
 const sum = (L, k) => { const v = L.map((t) => t[k]).filter((x) => x != null); return v.length ? v.reduce((a, b) => a + b, 0) : null; };
-const avg = (L, a, b) => { const v = L.filter((t) => t[a] && t[b] && t[b] >= t[a]).map((t) => days(t[a], t[b])); return v.length ? { v: v.reduce((x, y) => x + y, 0) / v.length, n: v.length } : null; };
-const f1 = (x) => (x == null ? '' : x.toFixed(1).replace('.', ','));
-const pct = (a, b) => (b && a != null ? Math.round(a / b * 100) + '%' : '');
-const openNow = () => acc().filter((t) => !closed(t));
-const goal = (m, k) => S.plan[m]?.[k] ?? null;
+const mean = (v) => (v.length ? { v: v.reduce((x, y) => x + y, 0) / v.length, n: v.length } : null);
+const avg = (L, a, b) => mean(L.filter((t) => t[a] && t[b] && t[b] >= t[a]).map((t) => days(t[a], t[b])));
+const f1 = (x) => x.toFixed(1).replace('.', ',').replace(',0', '');
 
 // число в отчёте открывает задачи, из которых оно сложилось
 let PICKS = [];
-const cnt = (L, name, hot) => (L.length ? `<button class="cnt${hot ? ' alert' : ''}" data-act="cell" data-i="${PICKS.push({ title: name, ids: L.map((t) => t.id) }) - 1}">${L.length}</button>` : '<span class="dim">0</span>');
+const cnt = (L, name, red) => (L.length ? `<button class="cnt${red ? ' alert' : ''}" data-act="cell" data-i="${PICKS.push({ title: name, ids: L.map((t) => t.id) }) - 1}">${L.length}</button>` : '<span class="dim">0</span>');
 
-/* ---------- поля карточки, которых не было ---------- */
+/* ---------- поля карточки ---------- */
 const numF = (t, k, l) => `<label class="f"><span>${l}</span><input type="number" min="0" step="1" inputmode="numeric" data-set="${k}" data-id="${esc(t.id)}" value="${t[k] ?? ''}" placeholder="Не указано"></label>`;
 const dateF = (t, k, l) => `<label class="f"><span>${l}</span><input type="date" data-set="${k}" data-id="${esc(t.id)}" value="${t[k] || ''}"></label>`;
 const selF = (t, k, l, o, e) => `<label class="f"><span>${l}</span><select data-set="${k}" data-id="${esc(t.id)}">${opts(o, t[k], e)}</select></label>`;
 function datesBox(t) {
-  const a = t.started && t.submitted ? days(t.started, t.submitted) : null, b = t.started && t.accepted ? days(t.started, t.accepted) : null, age = !closed(t) && t.started ? days(t.started, today()) : null;
-  const facts = [age != null && `В работе ${nd(age)}`, a != null && `от старта до сдачи ${nd(a)}`, b != null && `до приёмки ${nd(b)}`].filter(Boolean).join(', ');
-  return `<details id="dates" class="more-box"${UI.dates ? ' open' : ''}><summary>Даты, правки и учёт</summary>${facts ? `<p class="dim">${facts}</p>` : ''}
-    <div class="props">${dateF(t, 'created', 'Поставлена')}${dateF(t, 'assigned', 'Назначена дизайнеру')}${dateF(t, 'started', 'Начало работы')}${dateF(t, 'submitted', 'Первая сдача')}${dateF(t, 'resubmitted', 'Сдача после правок')}${dateF(t, 'accepted', 'Принята')}${dateF(t, 'origDeadline', 'Исходный срок')}${numF(t, 'rounds', 'Раунды правок')}
-    ${selF(t, 'reason', 'Причина правок', REASONS, 'Не указана')}${selF(t, 'role', 'Что это', ROLES)}${selF({ ...t, report: t.report || 'Включить' }, 'report', 'Учёт в отчёте', [['Включить', 'Учитывать'], ['Проверить', 'Сначала проверить'], ['Исключить', 'Не учитывать']])}</div></details>`;
+  const w = t.created && t.started ? days(t.created, t.started) : null, a = t.started && t.submitted ? days(t.started, t.submitted) : null;
+  const facts = [w != null && w >= 0 && `до начала работы ${nd(w)}`, a != null && a >= 0 && `от начала до первой сдачи ${nd(a)}`].filter(Boolean).join(', ');
+  return `<details id="dates" class="more-box"${UI.dates ? ' open' : ''}><summary>Даты и учёт</summary><p class="dim">${facts ? facts[0].toUpperCase() + facts.slice(1) + '. ' : ''}Даты и число правок CRM ставит сама, здесь их можно исправить.</p>
+    <div class="props">${dateF(t, 'created', 'Поставлена')}${dateF(t, 'assigned', 'Назначена дизайнеру')}${dateF(t, 'started', 'Начало работы')}${dateF(t, 'submitted', 'Первая сдача')}${dateF(t, 'resubmitted', 'Сдача после правок')}${dateF(t, 'accepted', 'Принята')}${dateF(t, 'origDeadline', 'Исходный срок')}${numF(t, 'rounds', 'Кругов правок')}
+    ${selF({ ...t, report: t.report || 'Включить' }, 'report', 'Учёт в отчёте', [['Включить', 'Учитывать'], ['Проверить', 'Сначала проверить'], ['Исключить', 'Не учитывать']])}</div></details>`;
 }
 // перенос срока: первый исходный срок и причина остаются в карточке
 function reschedule(t, v) {
   ask({
-    title: v ? 'Перенести срок' : 'Убрать срок', text: t.title, ok: v ? 'Перенести' : 'Убрать срок', fields: [
-      ...(v ? [{ k: 'deadline', l: `Новый срок вместо ${dm(t.deadline)}`, type: 'date', val: v, req: true }] : []),
+    title: 'Перенести срок', text: t.title, ok: 'Перенести', fields: [
+      { k: 'deadline', l: `Новый срок вместо ${dm(t.deadline)}`, type: 'date', val: v, req: true },
       { k: 'note', l: 'Почему', type: 'textarea', req: true, msg: 'Напишите причину, она останется в истории' }],
     done: (r) => commit(() => {
-      const old = t.deadline, to = r.deadline || ''; t.origDeadline = t.origDeadline || old; t.deadline = to;
-      log(t, `${to ? `Срок перенесён с ${dm(old)} на ${dm(to)}` : `Срок ${dm(old)} убран`}. ${r.note}`);
-    }, v ? 'Срок перенесён' : 'Срок убран'),
+      const old = t.deadline; t.origDeadline = t.origDeadline || old; t.deadline = r.deadline;
+      log(t, `Срок перенесён с ${dm(old)} на ${dm(r.deadline)}. ${r.note}`);
+    }, 'Срок перенесён'),
   });
-}
-// запуск из бэклога
-function launch(t) {
-  ask({
-    title: 'Запустить задачу', text: t.title, ok: 'Запустить', fields: [
-      { k: 'designer', l: 'Дизайнер', type: 'select', opts: DESIGNERS, val: t.designer, req: true, msg: 'Выберите дизайнера' },
-      ...(canPrio() ? [{ k: 'priority', l: 'Приоритет', type: 'seg', opts: PRIOS, val: t.priority, req: true, msg: 'Выберите приоритет' }] : []),
-      { k: 'deadline', l: 'Срок', type: 'date', val: t.deadline }],
-    done: (v) => commit(() => {
-      if (t.deadline && v.deadline !== t.deadline) t.origDeadline = t.origDeadline || t.deadline;
-      if (v.designer !== t.designer || !t.assigned) t.assigned = today();
-      Object.assign(t, v); t.status = t.priority ? 'Запланировано' : 'Новая'; log(t, 'Запущена из бэклога');
-    }, canPrio() ? `Задача в очереди: ${first(v.designer)}` : 'Запущена. Приоритет зададут Хана или дизайнер'),
-  });
-}
-function nextStage(p, s) {
-  if (!s.length) return 'Разбейте проект на этапы, чтобы видеть готовность.';
-  const n = s.filter((t) => t.status !== 'Сделано').sort((a, b) => ['В работе', 'Переделка', 'Согласование'].includes(b.status) - ['В работе', 'Переделка', 'Согласование'].includes(a.status) || order(a, b))[0];
-  if (!n) return p.status === 'Согласование' ? 'Все этапы готовы, проект ждёт приёмки.' : 'Все этапы готовы, проект можно сдавать.';
-  return `Следующий этап: ${esc(n.title)}`;
 }
 
-/* ---------- проверка карточек: по одному замечанию за раз ---------- */
+/* ---------- проверка: только то, без чего задача стоит или отчёт врёт ---------- */
 const ctl = (t, k, o, e, l) => `<select data-set="${k}" data-id="${esc(t.id)}" aria-label="${l}">${opts(o, t[k], e)}</select>`;
-const inp = (t, k, type, l, ph = '') => `<input type="${type}"${type === 'number' ? ' min="0" step="1" inputmode="numeric"' : ''} data-set="${k}" data-id="${esc(t.id)}" value="${esc(t[k] ?? '')}" aria-label="${l}" placeholder="${ph}">`;
+const inp = (t, k, type, l) => `<input type="${type}" data-set="${k}" data-id="${esc(t.id)}" value="${esc(t[k] ?? '')}" aria-label="${l}">`;
 const act = (a, t, l, v = '') => `<button class="btn sm" data-act="${a}" data-id="${esc(t.id)}" data-v="${v}">${l}</button>`;
 const KINDS = {
-  confirm: ['Подтвердить карточку', 'Похоже на тест или черновик. Учитывать в отчёте?', (t) => act('report', t, 'Учитывать', 'Включить') + act('report', t, 'Не учитывать', 'Исключить')],
-  type: ['Нет типа', 'Не указан тип работы', (t) => ctl(t, 'type', TYPES, 'Выберите тип', 'Тип')],
-  stage: ['Этап без проекта', 'Не выбран проект, к которому относится этап', (t) => ctl(t, 'project', S.tasks.filter((p) => isP(p)).map((p) => [p.id, p.title]), 'Выберите проект', 'Проект')],
-  idea: ['Идея со сроком', 'Лежит в бэклоге, но уже есть срок или дата назначения', (t) => `<button class="btn sm" data-act="move" data-id="${esc(t.id)}" data-to="Новая">Запустить</button>${act('noplan', t, 'Оставить идеей')}`],
-  judge: ['Кто принимает', 'Ждёт приёмки, но принимающий не указан', (t) => ctl(t, 'acceptor', PEOPLE.filter((p) => p !== t.designer), 'Выберите человека', 'Кто принимает')],
-  prio: ['Нет приоритета', 'Приоритет не задан', (t) => (canPrio() ? ctl(t, 'priority', PRIOS, 'Выберите приоритет', 'Приоритет') : '<span class="dim">Задают Хана и дизайнеры</span>')],
-  accepted: ['Дата без статуса', 'Стоит дата приёмки, а статус не «Сделано», в отчёт не попадает', (t) => act('fixdone', t, 'Работа принята') + act('nodate', t, 'Убрать дату')],
-  assigned: ['Назначено позже срока', 'Дата назначения позже срока', (t) => inp(t, 'assigned', 'date', 'Назначена дизайнеру')],
-  dates: ['Даты не по порядку', 'Сдача или приёмка раньше начала работы', (t) => act('opendates', t, 'Исправить даты')],
-  noacc: ['Нет даты приёмки', 'Работа сделана, а даты приёмки нет', (t) => inp(t, 'accepted', 'date', 'Дата приёмки')],
-  stagesopen: ['Есть незакрытые этапы', 'Проект принят, но не все этапы готовы', (t) => act('open', t, 'Открыть проект')],
-  nosub: ['Нет даты сдачи', 'Ждёт приёмки, а дата первой сдачи не указана', (t) => inp(t, 'submitted', 'date', 'Первая сдача')],
   nodes: ['Нет дизайнера', 'Дизайнер не назначен', (t) => ctl(t, 'designer', DESIGNERS, 'Выберите дизайнера', 'Дизайнер')],
-  nodue: ['Нет срока', 'Срок не указан', (t) => inp(t, 'deadline', 'date', 'Срок')],
-  nosize: ['Нет сложности', 'Сложность не оценена', (t) => ctl(t, 'size', DATA.lists.sizes, 'Выберите сложность', 'Сложность')],
-  who: ['Не выбран принимающий', 'Не указано, кто примет работу', (t) => ctl(t, 'acceptor', PEOPLE.filter((p) => p !== t.designer), 'Выберите человека', 'Кто принимает')],
-  nostart: ['Нет даты начала', 'Работа идёт, а дата начала не указана', (t) => inp(t, 'started', 'date', 'Начало работы')],
-  mockups: ['Нет числа макетов', 'Не указано, сколько макетов сделано', (t) => inp(t, 'mockups', 'number', 'Макеты, факт', 'Сколько')],
-  rounds: ['Нет числа правок', 'Не указано, сколько было раундов правок', (t) => inp(t, 'rounds', 'number', 'Раунды правок', 'Сколько')],
-  link: ['Нет ссылки', 'Нет ссылки на результат', (t) => inp(t, 'link', 'url', 'Папка на Диске', 'https://drive.google.com/…')],
+  nodue: ['Нет срока', 'Срок не указан, в план задача не попадёт', (t) => inp(t, 'deadline', 'date', 'Срок')],
+  type: ['Нет типа', 'Не указан тип задачи', (t) => ctl(t, 'type', TYPES, 'Выберите тип', 'Тип')],
+  work: ['Нет подтипа или сложности', 'Задача в работе, а подтип или сложность не указаны', (t) => (t.subtype ? '' : ctl(t, 'subtype', SUBTYPES, 'Подтип', 'Подтип')) + (t.size ? '' : ctl(t, 'size', DATA.lists.sizes, 'Сложность', 'Сложность'))],
+  noacc: ['Нет даты приёмки', 'Задача сделана, но без даты приёмки в отчёт не попадёт', (t) => inp(t, 'accepted', 'date', 'Дата приёмки')],
+  confirm: ['Подтвердить карточку', 'Похоже на тест или черновик. Учитывать в отчёте?', (t) => act('report', t, 'Учитывать', 'Включить') + act('report', t, 'Не учитывать', 'Исключить')],
+  blank: ['Проект без задач', 'В проекте нет ни одной задачи', (t) => act('addin', t, 'Добавить задачу') + act('totask', t, 'Сделать задачей')],
 };
-const badDates = (t) => (t.submitted && t.started && t.submitted < t.started) || (t.accepted && t.accepted < [t.started, t.submitted, t.resubmitted].map((d) => d || '').sort().pop()) || (t.resubmitted && t.submitted && t.resubmitted < t.submitted);
 function findProblem(t) {
+  if (isP(t)) return closed(t) || tasksOf(t).length ? '' : 'blank';
   if (t.report === 'Проверить') return 'confirm';
-  if (!t.type) return 'type';
-  if (t.role === 'Подзадача' && (t.project === t.id || byId(t.project)?.role !== 'Проект')) return 'stage';
-  if (t.assigned && t.deadline && t.assigned > t.deadline) return 'assigned';
-  if (badDates(t)) return 'dates';
-  if (t.status === 'Сделано') return !t.accepted ? 'noacc' : isP(t) && stages(t).some((s) => s.status !== 'Сделано') ? 'stagesopen' : !isP(t) && t.mockups == null ? 'mockups' : !t.link && !pics(t).length ? 'link' : !isP(t) && t.rounds == null ? 'rounds' : '';
-  if (t.status === 'Бэклог') return t.deadline || t.assigned ? 'idea' : '';
-  if (t.status === 'Согласование') return !t.acceptor ? 'judge' : !t.submitted ? 'nosub' : t.accepted ? 'accepted' : '';
-  return !t.designer ? 'nodes' : !t.priority ? 'prio' : t.accepted ? 'accepted' : !t.deadline ? 'nodue' : !t.size ? 'nosize' : !t.acceptor ? 'who' : ['В работе', 'Переделка'].includes(t.status) && !t.started ? 'nostart' : '';
+  if (t.status === 'Сделано') return t.accepted ? '' : 'noacc';
+  return !t.designer ? 'nodes' : !t.deadline ? 'nodue' : !t.type ? 'type' : ['В работе', 'Согласование'].includes(t.status) && (!t.subtype || !t.size) ? 'work' : '';
 }
 function problem(t) { if (t.status === 'Отменено' || t.report === 'Исключить') return null; const k = findProblem(t); return k ? { key: k, msg: KINDS[k][1], fix: KINDS[k][2] } : null; }
 
@@ -1221,125 +1299,89 @@ function calMonth(m) {
   const L = acc().filter((t) => mon(t.deadline) === m && t.status !== 'Отменено' && byDes(t)).sort(order), n = +lastDay(m).slice(8), shift = (new Date(m + '-01T12:00').getDay() + 6) % 7;
   const D = Array.from({ length: n }, (_, i) => `${m}-${String(i + 1).padStart(2, '0')}`), on = (d) => L.filter((t) => t.deadline === d);
   const cells = [...Array(shift).fill(''), ...D]; while (cells.length % 7) cells.push('');
-  const none = acc().filter((t) => !closed(t) && !t.deadline && t.status !== 'Бэклог' && byDes(t));
+  const none = acc().filter((t) => !closed(t) && !t.deadline && byDes(t));
   return `<p class="dim calnote">${L.length ? `Сроки в этом месяце: ${L.length}.` : 'Сроков в этом месяце нет.'}${none.length ? ` ${none.length} ${plural(none.length, 'открытая задача', 'открытые задачи', 'открытых задач')} без срока, в календаре их не видно. <button class="link" data-act="nodue">Показать</button>` : ''}</p>
     <div class="cal"><div class="cw" aria-hidden="true">${['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'].map((d) => `<span>${d}</span>`).join('')}</div><div class="cg">${cells.map((d, i) => (d ? `<div class="cd${d === today() ? ' now' : ''}${i % 7 > 4 ? ' we' : ''}"><time datetime="${d}">${+d.slice(8)}</time>${on(d).map(evt).join('')}</div>` : '<div class="cd none"></div>')).join('')}</div></div>
     <div class="agenda">${D.filter((d) => on(d).length).map((d) => `<section><h3${d === today() ? ' class="now"' : ''}>${dm(d)}</h3>${on(d).map(evt).join('')}</section>`).join('')}</div>`;
 }
-// фактический старт, потом дата назначения, потом месяц плана, потом срок
+// фактический старт, потом дата назначения, потом срок
 function span(t) {
   if (t.status === 'Отменено') return null;
-  if (t.status === 'Бэклог') return t.deadline ? { a: '', b: '', due: t.deadline, end: t.deadline, from: t.deadline } : null;
-  const plan = !t.deadline && t.planMonth && t.planMonth + '-01', a = t.started || t.assigned || plan || '', T = today();
+  const a = t.started || t.assigned || '', T = today();
   if (!a) return t.deadline ? { a: '', b: '', due: t.deadline, from: t.deadline, end: t.deadline, tail: late(t) } : null;
-  let b = closed(t) ? t.accepted || t.resubmitted || t.submitted || a : t.deadline || (a === plan && !t.started && !t.assigned ? lastDay(t.planMonth) : T);
+  let b = closed(t) ? t.accepted || t.resubmitted || t.submitted || a : t.deadline || T;
   if (b < a) b = a;
-  const idle = !closed(t) && !t.started && !t.deadline, end = idle ? (a === plan && !t.assigned ? b : a) : [b, t.deadline, late(t) ? T : ''].sort().pop();
+  const idle = !closed(t) && !t.started && !t.deadline, end = idle ? a : [b, t.deadline, late(t) ? T : ''].sort().pop();
   return { a, b, due: t.deadline, from: a, end, tail: late(t) };
 }
 const ganttRows = (m) => { const A = m + '-01', B = lastDay(m); return acc().filter(byDes).map((t) => [t, span(t)]).filter(([, s]) => s && s.from <= B && s.end >= A && !(s.b && s.b < A && (!s.due || s.due < A || s.due > B) && !s.tail)).sort((x, y) => x[1].from.localeCompare(y[1].from) || order(x[0], y[0])); };
 function calGantt(m) {
   const A = m + '-01', B = lastDay(m), n = +B.slice(8), T = today(), R = ganttRows(m), col = (d) => +d.slice(8) + 1, clip = (a, b) => (a > B || b < A ? null : [col(a < A ? A : a), col(b > B ? B : b) + 1]);
-  const cls = (t) => (closed(t) ? 'done' : t.status === 'Согласование' ? 'rev' : t.status === 'В работе' || t.status === 'Переделка' ? 'run' : 'plan');
+  const cls = (t) => (closed(t) ? 'done' : t.status === 'Согласование' ? 'rev' : t.status === 'В работе' ? 'run' : 'plan');
   const seg = (t, c, k, l) => (c ? `<i class="${k}" style="grid-column:${c[0]}/${c[1]}" data-act="open" data-id="${esc(t.id)}" title="${esc(l)}"></i>` : '');
-  if (!R.length) return empty('В этом месяце пусто', 'Здесь появятся задачи с датой начала, месяцем плана или сроком.');
+  if (!R.length) return empty('В этом месяце пусто', 'Здесь появятся задачи с датой начала или сроком.');
   return `<ul class="legend"><li><i class="plan"></i>Не начата или на паузе</li><li><i class="run"></i>В работе</li><li><i class="rev"></i>На согласовании</li><li><i class="done"></i>Принята</li><li><i class="over"></i>После срока</li><li><i class="dot"></i>Срок</li></ul>
     <div class="gantt" tabindex="0" role="region" aria-label="Диаграмма Ганта, ${mName(m)}" style="--n:${n}"><div class="gr gh"><span>Задача</span>${Array.from({ length: n }, (_, i) => { const d = `${m}-${String(i + 1).padStart(2, '0')}`, w = new Date(d + 'T12:00').getDay(); return `<b class="${d === T ? 'now' : w === 0 || w === 6 ? 'we' : ''}">${i + 1}</b>`; }).join('')}</div>
     ${R.map(([t, s]) => { const due = s.due && s.due >= A && s.due <= B; return `<div class="gr"><span>${title(t)}<small>${esc(first(t.designer) || 'Не назначен')}, ${esc(t.status.toLowerCase())}</small></span>${T >= A && T <= B ? `<i class="line" style="grid-column:${col(T)}"></i>` : ''}${s.a ? seg(t, clip(s.a, s.b), cls(t), `${dm(s.a)} – ${dm(s.b)}`) : ''}${s.tail && s.due < T ? seg(t, clip(addD(s.due, 1), T), 'over', `Срок прошёл: ${dm(s.due)}`) : ''}${due ? `<i class="dot${s.tail ? ' alert' : ''}" style="grid-column:${col(s.due)}" title="Срок: ${dm(s.due)}"></i>` : ''}</div>`; }).join('')}</div>`;
 }
 
-/* ---------- отчёт ---------- */
-function overview() {
-  const { from, to } = S.period, M = months(from, to), O = openNow();
-  const now = [['Не закончены', O], ['Просрочены', O.filter(late), 1], ['На согласовании', O.filter((t) => t.status === 'Согласование')], ['Срочные', O.filter((t) => t.priority === 'Срочно'), 1], ['Без срока', O.filter((t) => !t.deadline)], ['Бэклог', O.filter((t) => t.status === 'Бэклог')]];
-  const T = (m) => doneIn(m).filter((t) => !isP(t)), P = (m) => doneIn(m).filter(isP), sub = (m) => acc().filter((t) => mon(t.submitted) === m && t.status !== 'Отменено'), over = (m) => O.filter((t) => late(t) && mon(t.deadline) === m);
-  const planned = (m) => acc().filter((t) => planOf(t) === m && t.status !== 'Отменено');
-  const v = (x) => (x == null || x === '' ? '' : String(x)), a = (x) => (x ? `<span title="Посчитано по ${x.n} ${plural(x.n, 'задаче', 'задачам', 'задачам')}">${f1(x.v)}</span>` : '');
-  const past = (f) => (m) => (m > nowM() ? '' : f(m)), c = (f, name, hot) => past((m) => cnt(f(m), `${name}, ${mName(m).toLowerCase()}`, hot));
-  const okT = (m) => sub(m).filter((t) => t.deadline && t.submitted <= t.deadline), badT = (m) => sub(m).filter((t) => t.deadline && t.submitted > t.deadline);
-  const G = [
-    ['Макеты', '', [['Цель', (m) => v(goal(m, 'mockups'))], ['Запланировано в задачах', (m) => v(sum(notP(planned(m)), 'mockupsPlan'))], ['Принято', past((m) => v(sum(T(m), 'mockups')))], ['Факт минус цель', past((m) => { const f = sum(T(m), 'mockups'), g = goal(m, 'mockups'); return f == null || g == null ? '' : f - g > 0 ? `+${f - g}` : `${f - g}`.replace('-', '−'); })], ['Выполнение плана', past((m) => pct(sum(T(m), 'mockups'), goal(m, 'mockups')))], ['Задачи без числа макетов', c((m) => T(m).filter((t) => t.mockups == null), 'Не указано число макетов')]]],
-    ['Проекты', 'без учёта этапов', [['Цель', (m) => v(goal(m, 'projects'))], ['Запланировано', (m) => cnt(planned(m).filter(isP), `Проекты в плане, ${mName(m).toLowerCase()}`)], ['Принято', c(P, 'Принятые проекты')], ['Выполнение плана', past((m) => pct(P(m).length, goal(m, 'projects')))]]],
-    ['Задачи и этапы', 'без проектов', [['Цель', (m) => v(goal(m, 'tasks'))], ['Запланировано', (m) => cnt(planned(m).filter((t) => !isP(t)), `Задачи в плане, ${mName(m).toLowerCase()}`)], ['Принято', c(T, 'Принятые задачи')], ['Выполнение плана', past((m) => pct(T(m).length, goal(m, 'tasks')))], ['Приняты без срока и месяца плана', c((m) => T(m).filter((t) => !planOf(t)), 'Без срока и месяца плана')], ['Приняты из плана других месяцев', c((m) => T(m).filter((t) => planOf(t) && planOf(t) !== m), 'Из плана других месяцев')]]],
-    ['Сроки', 'открытые по месяцу срока, сданные по месяцу первой сдачи', [['Открыты, срок прошёл', c(over, 'Открыты, срок прошёл', 1)], ['Из них ждут согласования', c((m) => over(m).filter((t) => t.status === 'Согласование'), 'Срок прошёл, ждут согласования')], ['Сданы вовремя', c(okT, 'Сданы вовремя')], ['Сданы позже срока', c(badT, 'Сданы позже срока')], ['Доля сданных вовремя', past((m) => pct(okT(m).length, okT(m).length + badT(m).length))], ['Сданы, срока не было', c((m) => sub(m).filter((t) => !t.deadline), 'Сданы без срока')], ['Дней от начала до сдачи', past((m) => a(avg(T(m), 'started', 'submitted')))], ['Дней от начала до приёмки', past((m) => a(avg(T(m), 'started', 'accepted')))], ['Проект до приёмки, дней', past((m) => a(avg(P(m), 'started', 'accepted')))]]],
-    ['Сложность и правки', 'принятые задачи и этапы', [...DATA.lists.sizes.map((s) => [s, c((m) => T(m).filter((t) => t.size === s), s)]), ['Без оценки', c((m) => T(m).filter((t) => !t.size), 'Без оценки сложности')], ['Раундов правок', past((m) => v(sum(T(m), 'rounds')))], ['Не указаны правки', c((m) => T(m).filter((t) => t.rounds == null), 'Не указаны правки')]]],
-    ['Средний цикл по типам', 'дней от начала до приёмки', [...TYPES.map((y) => [y, past((m) => a(avg(T(m).filter((t) => t.type === y), 'started', 'accepted')))])]],
-  ];
-  return `<ul class="nowrow" aria-label="Сейчас">${now.map(([l, L, h]) => `<li><span>${l}</span><b>${cnt(L, l + ' сейчас', h)}</b></li>`).join('')}</ul>
-    <div class="sec"><h2>По месяцам</h2><p>Нажмите на подчёркнутое число, чтобы увидеть задачи</p></div>
-    <div class="filters"><label class="inl">С <select data-p="from">${opts(mOpts(from, 24, 12), from)}</select></label><label class="inl">по <select data-p="to">${opts(mOpts(to, 24, 12), to)}</select></label></div>
-    <div class="scroll" tabindex="0" role="region" aria-label="Показатели по месяцам"><table class="rep"><thead><tr><th>Показатель</th>${M.map((m) => `<th${m === nowM() ? ' class="cur"' : ''}>${mShort(m)}</th>`).join('')}</tr></thead>${G.map(([h, note, R]) => `<tbody><tr class="gh"><th colspan="${M.length + 1}" scope="rowgroup"><span>${h}${note ? `<small>${note}</small>` : ''}</span></th></tr>${R.map(([l, f]) => `<tr><th scope="row">${esc(l)}</th>${M.map((m) => `<td${m === nowM() ? ' class="cur"' : ''}>${f(m)}</td>`).join('')}</tr>`).join('')}</tbody>`).join('')}</table></div>`;
-}
-// открыты прошлый месяц, текущий и будущие: старые мешали бы долистать до нужного
-const shutM = (m) => UI.shut[m] ?? m < addM(nowM(), -1);
-// под месяцем те же числа по приоритетам: пять строк в сумме всегда дают строку месяца
-const prioRows = (P, D, fut, nm, cur) => [...PRIOS, ''].map((p) => {
-  const mine = (t) => (PRIOS.includes(t.priority) ? t.priority : '') === p, a = P.filter(mine), b = D.filter(mine), l = p || 'Без приоритета';
-  const two = (plan, fact) => `<td></td><td>${plan}</td><td>${fut ? '' : fact}</td><td></td>`;
-  return `<tr class="sub${cur ? ' cur' : ''}"><th scope="row">${l}</th>${two(sum(notP(a), 'mockupsPlan') ?? '', sum(notP(b), 'mockups') ?? '')}${two(cnt(notP(a), `${l}, задачи в плане, ${nm}`), cnt(notP(b), `${l}, принятые задачи, ${nm}`))}${two(cnt(a.filter(isP), `${l}, проекты в плане, ${nm}`), cnt(b.filter(isP), `${l}, принятые проекты, ${nm}`))}<td></td></tr>`;
-}).join('');
-function planTab() {
-  const Y = UI.year || nowM().slice(0, 4), M = months(`${Y}-01`, `${Y}-12`), ys = [...new Set([nowM().slice(0, 4), String(+nowM().slice(0, 4) + 1), String(+nowM().slice(0, 4) - 1), ...Object.keys(S.plan).map((m) => m.slice(0, 4))])].sort();
-  const g = (m, k, l) => `<td><input type="number" min="0" step="1" inputmode="numeric" data-plan="${k}" data-m="${m}" value="${goal(m, k) ?? ''}" aria-label="${l}, ${mName(m)}"></td>`;
-  return `<div class="filters"><div class="seg" role="group" aria-label="Год">${ys.map((y) => `<button data-act="ui" data-k="year" data-v="${y}" aria-pressed="${y === Y}">${y}</button>`).join('')}</div><span class="dim">Впишите цели месяца. В план задачи попадают по сроку, факт считается по принятым работам.</span></div>
-    <div class="scroll" tabindex="0" role="region" aria-label="План по месяцам"><table class="rep plan"><thead><tr><th rowspan="2">Месяц</th><th colspan="4" class="g">Макеты</th><th colspan="4" class="g">Задачи и этапы</th><th colspan="4" class="g">Проекты</th><th rowspan="2" class="g">Комментарий</th></tr><tr>${'<th class="g">Цель</th><th>В плане</th><th>Принято</th><th>Готово</th>'.repeat(3)}</tr></thead><tbody>${M.map((m) => {
-    const D = doneIn(m), P = acc().filter((t) => planOf(t) === m && t.status !== 'Отменено'), fut = m > nowM(), cur = m === nowM(), nm = mName(m).toLowerCase(), name = mName(m).split(' ')[0], some = P.length + D.length > 0, open = some && !shutM(m);
-    const three = (k, l, plan, fact, n) => g(m, k, l) + `<td>${plan}</td><td>${fut ? '' : fact}</td><td>${fut ? '' : pct(n, goal(m, k))}</td>`;
-    const t = notP(D), p = D.filter(isP), mk = sum(t, 'mockups');
-    return `<tr${cur ? ' class="cur"' : ''}><th scope="row">${some ? `<button class="mtog" data-act="planm" data-m="${m}" aria-expanded="${open}" title="${open ? 'Скрыть' : 'Показать'} приоритеты">${ico('<path d="M7 5l5 5-5 5"/>')}${name}</button>` : `<span class="mtog">${name}</span>`}</th>${three('mockups', 'Цель по макетам', sum(notP(P), 'mockupsPlan') ?? '', mk ?? '', mk)}${three('tasks', 'Цель по задачам', cnt(notP(P), `Задачи в плане, ${nm}`), cnt(t, `Принятые задачи, ${nm}`), t.length)}${three('projects', 'Цель по проектам', cnt(P.filter(isP), `Проекты в плане, ${nm}`), cnt(p, `Принятые проекты, ${nm}`), p.length)}<td><input class="note" data-plan="note" data-m="${m}" value="${esc(S.plan[m]?.note || '')}" aria-label="Комментарий, ${mName(m)}"></td></tr>${open ? prioRows(P, D, fut, nm, cur) : ''}`;
-  }).join('')}</tbody></table></div>`;
-}
-function teamTab() {
-  const m = S.period.month, D = doneIn(m), O = openNow(), nm = mName(m).toLowerCase(), who = [...DESIGNERS, ''].filter((d) => d || O.some((t) => !t.designer) || D.some((t) => !t.designer));
-  const a = (x) => (x ? `${f1(x.v)} <small>(${x.n})</small>` : ''), nameOf = (d) => esc(d || 'Не назначен'), T = D.filter((t) => !isP(t)), Ty = [...TYPES, ...(T.some((t) => !TYPES.includes(t.type)) ? [''] : [])];
-  return `<div class="sec first-sec"><h2>Сейчас</h2><p>лимит: ${S.lists.limit} ${plural(S.lists.limit, 'работа', 'работы', 'работ')} одновременно на человека</p></div>
-    <div class="scroll" tabindex="0" role="region" aria-label="Нагрузка сейчас"><table class="rep tm"><thead><tr><th>Дизайнер</th><th>В работе</th><th>Нагрузка</th><th>На согласовании</th><th>Просрочены</th><th>Срочные</th><th>Без срока</th><th>Средний возраст, дней</th></tr></thead><tbody>${who.map((d) => {
-    const L = O.filter((t) => (t.designer || '') === d), W = L.filter((t) => t.status === 'В работе' || t.status === 'Переделка'), ag = L.filter((t) => t.started).map((t) => days(t.started, today())), n = first(d) || 'не назначен', up = W.length > S.lists.limit;
-    return `<tr><th scope="row">${nameOf(d)}</th><td>${cnt(W, `В работе: ${n}`)}</td><td class="${up ? 'alert' : ''}">${!d ? '' : up ? 'выше лимита' : W.length === S.lists.limit ? 'на пределе' : 'есть место'}</td><td>${cnt(L.filter((t) => t.status === 'Согласование'), `На согласовании: ${n}`)}</td><td>${cnt(L.filter(late), `Просрочены: ${n}`, 1)}</td><td>${cnt(L.filter((t) => t.priority === 'Срочно'), `Срочные: ${n}`, 1)}</td><td>${cnt(L.filter((t) => !t.deadline), `Без срока: ${n}`)}</td><td>${ag.length ? f1(ag.reduce((x, y) => x + y, 0) / ag.length) : ''}</td></tr>`;
-  }).join('')}</tbody></table></div>
-    <div class="sec"><h2>Принято за месяц</h2><select data-p="month" aria-label="Месяц" class="secsel">${opts(mOpts(m, 24, 0), m)}</select></div>
-    <div class="scroll" tabindex="0" role="region" aria-label="Принято по дизайнерам"><table class="rep tm"><thead><tr><th>Дизайнер</th><th>Задачи и этапы</th><th>Проекты</th><th>Макеты</th><th>Дней до приёмки</th></tr></thead><tbody>${who.filter((d) => d || D.some((t) => !t.designer)).map((d) => { const L = D.filter((t) => (t.designer || '') === d), t = L.filter((x) => !isP(x)), n = first(d) || 'не назначен'; return `<tr><th scope="row">${nameOf(d)}</th><td>${cnt(t, `Принято, ${nm}: ${n}`)}</td><td>${cnt(L.filter(isP), `Принятые проекты, ${nm}: ${n}`)}</td><td>${sum(t, 'mockups') ?? ''}</td><td>${a(avg(t, 'started', 'accepted'))}</td></tr>`; }).join('')}</tbody></table></div>
-    <div class="sec"><h2>По типам работ</h2><p>${nm}, в скобках число задач, по которым посчитано среднее</p></div>
-    <div class="scroll" tabindex="0" role="region" aria-label="По типам работ"><table class="rep tm"><thead><tr><th>Тип</th><th>Принято</th><th>Дней до сдачи</th><th>Дней до приёмки</th>${DATA.lists.sizes.map((s) => `<th>${s}</th>`).join('')}<th>Без оценки</th><th>Раундов правок</th><th>Нет данных о правках</th></tr></thead><tbody>${Ty.map((y) => { const L = T.filter((t) => (TYPES.includes(t.type) ? t.type : '') === y), n = `${y || 'Без типа'}, ${nm}`; return `<tr><th scope="row">${esc(y || 'Без типа')}</th><td>${cnt(L, n)}</td><td>${a(avg(L, 'started', 'submitted'))}</td><td>${a(avg(L, 'started', 'accepted'))}</td>${DATA.lists.sizes.map((s) => `<td>${cnt(L.filter((t) => t.size === s), `${n}, ${s.toLowerCase()}`)}</td>`).join('')}<td>${cnt(L.filter((t) => !t.size), `${n}, без оценки`)}</td><td>${sum(L, 'rounds') ?? ''}</td><td>${cnt(L.filter((t) => t.rounds == null), `${n}, нет данных о правках`)}</td></tr>`; }).join('')}</tbody></table></div>`;
+/* ---------- отчёт за один месяц ---------- */
+function monthReport(m) {
+  const nm = mName(m).toLowerCase(), fut = m > nowM(), A = acc(), plan = planned(m), D = doneIn(m), done = D.filter((t) => !hot(t)), H = hotIn(m), blind = D.filter((t) => t.mockups == null), pool = A.filter((t) => mon(t.started) === m || mon(t.submitted) === m || mon(t.accepted) === m);
+  const c = (L, name, red) => cnt(L, `${name}, ${nm}`, red), F = (x) => (fut ? '' : x), dash = '<span class="dim">–</span>';
+  const pr = (t) => (PRIOS.includes(t.priority) ? t.priority : ''), P = [...PRIOS.slice(1), ...([...plan, ...done].some((t) => !pr(t)) ? [''] : [])];
+  const row = (l, a, b, all) => `<tr${all ? ' class="all"' : ''}><th scope="row">${l}</th><td>${c(a, l === 'Всего' ? 'План' : `План, ${l.toLowerCase()}`)}</td><td>${F(c(b, l === 'Всего' ? 'Сделано' : `Сделано, ${l.toLowerCase()}`))}</td><td>${c(a.filter((t) => !closed(t)), l === 'Всего' ? 'Осталось из плана' : `Осталось из плана, ${l.toLowerCase()}`)}</td></tr>`;
+  const n1 = (x) => (x ? `<span title="Посчитано по ${x.n} ${plural(x.n, 'задаче', 'задачам', 'задачам')}">${f1(x.v)}</span>` : dash);
+  const ty = (t) => (TYPES.includes(t.type) ? t.type : ''), Y = [...TYPES, ...([...pool, ...H].some((t) => !ty(t)) ? [''] : [])];
+  const cyc = (l, f, all) => { const L = A.filter(f), a = avg(L.filter((t) => mon(t.started) === m), 'created', 'started'), b = avg(L.filter((t) => mon(t.submitted) === m), 'started', 'submitted'), r = mean(D.filter(f).filter((t) => t.rounds != null).map((t) => t.rounds)); return `<tr${all ? ' class="all"' : ''}><th scope="row">${esc(l)}</th><td>${n1(a)}</td><td>${n1(b)}</td><td>${n1(r)}</td><td>${c(H.filter(f), all ? 'Срочные задачи' : `Срочные, ${l}`)}</td></tr>`; };
+  const who = [...DESIGNERS, ...([...plan, ...D, ...H].some((t) => !DESIGNERS.includes(t.designer)) ? [''] : [])], ds = (t) => (DESIGNERS.includes(t.designer) ? t.designer : '');
+  const box = (label, body) => `<div class="scroll" tabindex="0" role="region" aria-label="${label}"><table class="rep tm">${body}</table></div>`;
+  return `<ul class="nowrow four" aria-label="Итоги месяца"><li><span>План</span><b>${c(plan, 'План')}</b><small>срок в этом месяце</small></li><li><span>Сделано</span><b>${fut ? '–' : c(done, 'Сделано')}</b><small>без срочных</small></li><li><span>Макетов сделано</span><b>${fut ? '–' : sum(D, 'mockups') ?? 0}</b><small>${!fut && blind.length ? `не указано у ${c(blind, 'Не указано число макетов')} ${plural(blind.length, 'задачи', 'задач', 'задач')}` : 'по всем принятым задачам'}</small></li><li><span>Срочных задач</span><b>${fut ? '–' : c(H, 'Срочные задачи', 1)}</b><small>${fut ? 'в план не входят' : `из них сделано ${H.filter((t) => t.status === 'Сделано').length}`}</small></li></ul>
+    ${fut ? '<p class="hint" style="margin-top:18px">Этот месяц ещё не начался, поэтому виден только план.</p>' : `<div class="sec"><h2>По типам задач</h2><p>в среднем за месяц, календарные дни</p></div>
+    ${box('По типам задач', `<thead><tr><th>Тип</th><th>От постановки до начала работы, дней</th><th>От начала работы до первой сдачи, дней</th><th>Кругов правок на задачу</th><th>Срочных задач</th></tr></thead><tbody>${Y.map((y) => cyc(y || 'Без типа', (t) => ty(t) === y)).join('')}${cyc('Все типы', () => true, 1)}</tbody>`)}
+    <p class="dim foot">Первый срок считаем по задачам, которые в этом месяце взяли в работу, второй по тем, что сдали, правки по принятым, срочные по дате постановки.</p>`}
+    <div class="sec"><h2>План по приоритетам</h2><p>без срочных задач</p></div>
+    ${box('План по приоритетам', `<thead><tr><th>Приоритет</th><th>План</th><th>Сделано</th><th>Осталось из плана</th></tr></thead><tbody>${P.map((p) => row(p || 'Без приоритета', plan.filter((t) => pr(t) === p), done.filter((t) => pr(t) === p))).join('')}${row('Всего', plan, done, 1)}</tbody>`)}
+    <div class="sec"><h2>По дизайнерам</h2></div>
+    ${box('По дизайнерам', `<thead><tr><th>Дизайнер</th><th>План</th><th>Сделано</th><th>Макетов сделано</th><th>Срочных задач</th></tr></thead><tbody>${who.map((d) => { const f = (t) => ds(t) === d, n = d ? first(d) : 'без дизайнера'; return `<tr><th scope="row">${esc(d || 'Не назначен')}</th><td>${c(plan.filter(f), `План, ${n}`)}</td><td>${F(c(done.filter(f), `Сделано, ${n}`))}</td><td>${F(sum(D.filter(f), 'mockups') ?? 0)}</td><td>${F(c(H.filter(f), `Срочные, ${n}`))}</td></tr>`; }).join('')}</tbody>`)}`;
 }
 
 /* ---------- справка ---------- */
 const MEMO = [
+  ['Кто ставит задачу', [
+    ['Новая задача', 'Обязательны название, ТЗ, дизайнер, тип и срок. Принимать работу будете вы: CRM запишет это сама.'],
+    ['Срочная задача', 'Выберите «Срочная задача» вверху формы. Она встанет первой в очереди дизайнера и подсветится красным.'],
+    ['Референсы', 'Примеры и материалы приложите в форме или в карточке, в разделе «Референсы». На Диске они лежат отдельно от макетов.'],
+    ['Принять', 'Сданная работа приходит в «Приёмку». Проверьте её и укажите, сколько вышло макетов. Задача уйдёт в «Сделано».'],
+    ['Добавить правки', 'Нажмите «Добавить правки» и напишите, что поправить. Задача сама вернётся в работу, а круг посчитается.'],
+  ]],
   ['Дизайнеру', [
-    ['Что делать сейчас', 'Откройте «Очередь» и берите верхнюю задачу. Порядок такой: срочные, потом высокий, средний и низкий приоритет, потом ближайший срок и дата постановки.'],
-    ['Приоритет', 'Меняйте его прямо в «Очереди» или в карточке, задача сразу встанет на своё место. Все задачи без приоритета собраны в «Проверке».'],
-    ['Начать работу', 'Нажмите «Взять в работу», дата начала запишется сама. Оцените сложность в карточке.'],
-    ['Сдать', 'Нажмите «Сдать на приёмку», приложите ссылку на Диск, выберите, кто принимает, и укажите, сколько было раундов правок. Первая и повторная сдача считаются отдельно.'],
-    ['Чего-то не хватает', 'Нажмите «Не хватает информации» и напишите, чего ждёте. Задача уйдёт на паузу и не будет мешать в очереди.'],
+    ['Что делать сейчас', 'Откройте «Очередь» и берите верхнюю задачу. Сначала срочные, потом по приоритету и сроку.'],
+    ['Взять в работу', 'Укажите подтип и сложность. Дата начала запишется сама.'],
+    ['Сдать', 'Приложите макеты или ссылку на Figma. Кто принимает и сколько было правок, CRM уже знает.'],
+    ['Правки из чата', 'Если правки прислали не в CRM, добавьте круг в карточке сами. Тогда отчёт будет честным.'],
+    ['Чего-то не хватает', 'Нажмите «Не хватает информации» и напишите, чего ждёте. Задача уйдёт на паузу.'],
   ]],
   ['Хане', [
-    ['Разбор', 'Назначьте дизайнера, приоритет и срок. Новые задачи без приоритета сами попадают в «Разбор».'],
-    ['Перенос срока', 'Меняйте срок в карточке. Приложение спросит причину и запомнит исходную дату.'],
-    ['План на месяц', 'Поставьте задаче срок, и она сама попадёт в план этого месяца. Если срока пока нет, выберите месяц в карточке: задача появится в очереди, когда он наступит, а срочная сразу.'],
-    ['Раз в неделю', 'Пройдите просроченные и зависшие на согласовании. В конце месяца сверьте план и факт в «Отчёте».'],
+    ['Разбор', 'Здесь задачи без приоритета. Задайте его, и задача встанет в очередь на своё место.'],
+    ['Перенос срока', 'Меняйте срок в карточке. CRM спросит причину и запомнит исходную дату.'],
   ]],
-  ['Кто ставит задачи', [
-    ['Новая задача', 'Опишите, что сделать, выберите тип и принимающего. В поле «Как поймём, что готово» напишите проверяемый результат, например «3 размера баннера и исходник в Figma».'],
-    ['Идея на потом', 'Отправьте её в бэклог. Дизайнер и срок понадобятся при запуске.'],
-    ['Проект', 'Создайте проект и добавьте этапы. В очередь дизайнера встанут этапы, а не сам проект.'],
+  ['Проекты и идеи', [
+    ['Проект', 'Это папка для задач одной большой работы. У самого проекта нет срока и статуса, они есть у задач внутри.'],
+    ['Банк идей', 'Место для всего, что жалко забыть. Идеи не попадают ни в задачи, ни в отчёт. Нужную можно сделать задачей в один клик.'],
   ]],
-  ['Кто принимает', [
-    ['Принять', 'Проверьте результат и укажите, сколько вышло макетов. Число правок уже указал дизайнер при сдаче.'],
-    ['Вернуть на правки', 'Выберите причину и напишите, что поправить. Раунд добавится сам.'],
-  ]],
-  ['Как считаются цифры', [
-    ['План и факт', 'В план задача попадает по сроку, а пока срока нет, по месяцу плана. Факт считается по дате приёмки. Процент виден, когда задана цель. Проекты и задачи считаются отдельно.'],
-    ['План по приоритетам', 'В «Плане» под месяцем те же числа разложены по приоритетам, которые стоят у задач сейчас. Нажмите на число, чтобы увидеть задачи, на название месяца, чтобы свернуть или открыть строки.'],
-    ['Сроки', 'Просроченные стоят в месяце срока, сданные в месяце первой сдачи. «Вовремя» считается среди тех, у кого срок был.'],
-    ['Длительность', 'Считаются календарные дни от начала работы, день начала равен нулю.'],
-    ['Что не входит', 'Карточки с учётом «Сначала проверить» и «Не учитывать» остаются в задачах, но в отчёт не попадают.'],
-    ['Лимит', 'Подсказка о перегрузке. Взять задачу сверх лимита можно.'],
+  ['Как считается отчёт', [
+    ['План', 'Собирается сам: это задачи, у которых срок в выбранном месяце. Срочные в план не входят.'],
+    ['Сделано', 'Задачи, которые приняли в этом месяце. Макеты считаются по ним же.'],
+    ['Срочные', 'Считаются отдельно, по дате постановки.'],
+    ['Сроки по типам', 'Календарные дни. Если задачу поставили и взяли в один день, это ноль.'],
   ]],
 ];
-const LISTS = { types: ['Типы', 'type', 'Новый тип'], subtypes: ['Подтипы', 'subtype', 'Новый подтип'], designers: ['Дизайнеры', 'designer', 'Имя и фамилия'], people: ['Участники', '', 'Имя и фамилия'], reasons: ['Причины правок', 'reason', 'Новая причина'] };
+const LISTS = { types: ['Типы', 'type', 'Новый тип'], subtypes: ['Подтипы', 'subtype', 'Новый подтип'], designers: ['Дизайнеры', 'designer', 'Имя и фамилия'], people: ['Участники', '', 'Имя и фамилия'] };
 const usedBy = (k, v) => S.tasks.filter((t) => (k === 'people' ? [t.author, t.acceptor, t.designer].includes(v) : t[LISTS[k][1]] === v)).length;
 const listsTab = () => `<p class="dim note">Новое значение сразу появится в формах и фильтрах. Удалить можно только то, что не стоит ни в одной задаче.</p>${Object.entries(LISTS).map(([k, [l, , ph]]) => `<section class="lst"><h2>${l}</h2><div class="tags">${S.lists[k].map((v) => { const n = usedBy(k, v), lock = n || (k === 'people' && (v === LEAD || v === S.me || DESIGNERS.includes(v))); return `<span class="tag val">${esc(v)}${lock ? `<small title="Задач с этим значением">${n || ''}</small>` : `<button data-act="rmlist" data-k="${k}" data-v="${esc(v)}" aria-label="Удалить «${esc(v)}»">${X}</button>`}</span>`; }).join('')}</div><form class="addstage" data-form="list" data-list="${k}"><input name="v" placeholder="${ph}" aria-label="${ph}" autocomplete="off"><button class="btn sm">Добавить</button></form></section>`).join('')}
   <section class="lst"><h2>Лимит</h2><label class="inl">Одновременно в работе у одного дизайнера <input type="number" min="1" step="1" inputmode="numeric" data-act="limit" value="${S.lists.limit}"></label></section>`;
+
 function archiveBody() {
   const q = UI.tq.trim().toLowerCase(), L = DATA.tracker.filter((t) => !q || `${t.id} ${t.title} ${t.designer} ${t.status} ${t.author}`.toLowerCase().includes(q));
   return L.length ? `<div class="scroll" tabindex="0" role="region" aria-label="Архив Трекера"><table class="rep arch"><thead><tr><th>Задача</th><th>Исполнитель</th><th>Статус</th><th>Приоритет</th><th>Автор</th><th>Создана</th><th>Назначена</th><th>Срок</th><th>Начало</th><th>Первая сдача</th><th>Последняя сдача</th><th>Закрыта</th><th>Возвраты</th></tr></thead><tbody>${L.map((t) => `<tr><th scope="row"><a class="link" href="https://tracker.yandex.ru/${esc(t.id)}" target="_blank" rel="noopener">${esc(t.title)}</a><small>${esc(t.id)}${t.kind ? ', ' + esc(t.kind.toLowerCase()) : ''}</small></th><td>${esc(first(t.designer))}</td><td>${esc(t.status)}</td><td>${esc(t.priority)}</td><td>${esc(first(t.author.replace(/^Робот.*/, 'Заявка')))}</td>${['created', 'assigned', 'deadline', 'started', 'submitted', 'last', 'closed'].map((k) => `<td>${dm(t[k])}</td>`).join('')}<td>${t.returns || ''}</td></tr>`).join('')}</tbody></table></div>` : empty('В архиве такого нет', 'Попробуйте код задачи или часть названия.');
@@ -1349,14 +1391,17 @@ function archiveBody() {
 const segUI = (k, L, name) => `<div class="seg" role="group" aria-label="${name}">${L.map(([v, l]) => `<button data-act="ui" data-k="${k}" data-v="${v}" aria-pressed="${UI[k] === v}">${l}</button>`).join('')}</div>`;
 Object.assign(SCREENS, {
   calendar() { const m = UI.cm || (UI.cm = nowM()); return top_('Календарь', segUI('cal', [['month', 'Сроки'], ['gantt', 'Гант']], 'Вид')) + calHead(m) + (UI.cal === 'gantt' ? calGantt(m) : calMonth(m)); },
-  report() { PICKS = []; return top_('Отчёт', segUI('rep', [['sum', 'Обзор'], ['plan', 'План'], ['team', 'Команда']], 'Раздел отчёта')) + { sum: overview, plan: planTab, team: teamTab }[UI.rep](); },
+  report() {
+    PICKS = []; const m = UI.rm || (UI.rm = nowM()), go_ = (v, l, d) => `<button class="btn sm" data-act="repm" data-v="${v}" aria-label="${l}">${ico(d)}</button>`;
+    return `<header class="top"><h1>Отчёт</h1><div class="monthpick">${go_(-1, 'Предыдущий месяц', '<path d="M12 4l-6 6 6 6"/>')}<select data-ui="rm" aria-label="Месяц отчёта">${opts(mOpts(m, 24, 12).reverse(), m)}</select>${go_(1, 'Следующий месяц', '<path d="M8 4l6 6-6 6"/>')}</div></header>` + monthReport(m);
+  },
   check() {
     const all = S.tasks.map((t) => [t, problem(t)]).filter(([t, p]) => p && (!UI.kd || (UI.kd === '-' ? !t.designer : t.designer === UI.kd))), n = (k) => all.filter(([, p]) => p.key === k).length;
     if (UI.kind && !n(UI.kind)) UI.kind = '';
     const ord = Object.keys(KINDS), L = all.filter(([, p]) => !UI.kind || p.key === UI.kind).sort((a, b) => ord.indexOf(a[1].key) - ord.indexOf(b[1].key) || order(a[0], b[0]));
-    return top_('Проверка') + `<p class="dim note">Что мешает точному отчёту. Исправляйте прямо здесь, по одному замечанию на задачу.</p>${WARN.length ? `<p class="hint">${WARN.map(esc).join('. ')}. Такие строки можно поправить только в самой таблице.</p>` : ''}
+    return top_('Проверка') + `<p class="dim note">Только главное: без этого задача стоит на месте или не попадает в отчёт. Исправляйте прямо здесь.</p>${WARN.length ? `<p class="hint">${WARN.map(esc).join('. ')}. Такие строки можно поправить только в самой таблице.</p>` : ''}
       <div class="filters"><div class="tags" role="group" aria-label="Замечание"><button class="tag" data-act="ui" data-k="kind" data-v="" aria-pressed="${!UI.kind}">Все ${all.length}</button>${ord.filter(n).map((k) => `<button class="tag" data-act="ui" data-k="kind" data-v="${k}" aria-pressed="${UI.kind === k}">${KINDS[k][0]} ${n(k)}</button>`).join('')}</div><select data-ui="kd" aria-label="Дизайнер">${opts([...DESIGNERS, ['-', 'Не назначен']], UI.kd, 'Все дизайнеры')}</select></div>
-      ${L.length ? `<div class="rows fixes">${L.map(([t, p]) => `<div class="row"><div class="t">${title(t)}<small>${esc([t.id, first(t.designer) || 'не назначен', t.status.toLowerCase()].join(', '))}</small></div><span class="msg">${esc(p.msg)}</span><span class="fix">${p.fix(t)}</span></div>`).join('')}</div>` : empty('Замечаний нет', 'Все карточки заполнены, отчёту можно верить.')}`;
+      ${L.length ? `<div class="rows fixes">${L.map(([t, p]) => `<div class="row"><div class="t">${title(t)}<small>${esc((isP(t) ? ['Проект'] : [t.id, first(t.designer) || 'не назначен', t.status.toLowerCase()]).join(', '))}</small></div><span class="msg">${esc(p.msg)}</span><span class="fix">${p.fix(t)}</span></div>`).join('')}</div>` : empty('Замечаний нет', 'Всё главное заполнено.')}`;
   },
   help() {
     return top_('Справка', segUI('help', [['memo', 'Памятка'], ['lists', 'Списки'], ['archive', 'Архив Трекера']], 'Раздел справки'))
@@ -1366,17 +1411,6 @@ Object.assign(SCREENS, {
 });
 
 /* ---------- действия ---------- */
-function setPeriod(k, v) {
-  const p = S.period; p[k] = v; let cut = false;
-  if (p.from > p.to) { if (k === 'from') p.to = p.from; else p.from = p.to; }
-  if (months(p.from, p.to).length > 12) { cut = true; if (k === 'from') p.to = addM(p.from, 11); else p.from = addM(p.to, -11); }
-  save(); render(); if (cut) toast('Показываем не больше 12 месяцев');
-}
-function setPlan(m, k, v) {
-  v = v.trim(); if (k !== 'note' && v && !/^\d+$/.test(v)) { render(); return toast('Нужно целое число от 0'); }
-  const val = k === 'note' ? v : v === '' ? null : +v; if ((S.plan[m]?.[k] ?? (k === 'note' ? '' : null)) === val) return;
-  commit(() => { S.plan[m] = { mockups: null, projects: null, tasks: null, note: '', ...S.plan[m], [k]: val }; }, 'Сохранено');
-}
 function setLimit(v) { if (!/^[1-9]\d*$/.test(v)) { render(); return toast('Лимит: целое число от 1'); } if (+v !== S.lists.limit) commit(() => { S.lists.limit = +v; }, 'Лимит сохранён'); }
 function addToList(f) {
   const k = f.dataset.list, v = f.elements.v.value.trim().replace(/\s+/g, ' '); if (!v) return f.elements.v.focus();
@@ -1385,33 +1419,29 @@ function addToList(f) {
   $(`[data-list="${k}"] input`)?.focus();
 }
 Object.assign(ACT, {
-  opendates: (e) => { UI.dates = true; ACT.open(e); $('#dates')?.scrollIntoView(); },
-  planm: (e) => { const m = e.dataset.m; UI.shut[m] = !shutM(m); render(); },
   calm: (e) => { UI.cm = e.dataset.v === '0' ? nowM() : addM(UI.cm, +e.dataset.v); render(); },
-  nodue: () => ACT.goPick({ title: 'Открытые задачи без срока', ids: acc().filter((t) => !closed(t) && !t.deadline && t.status !== 'Бэклог' && byDes(t)).map((t) => t.id) }),
+  repm: (e) => { UI.rm = addM(UI.rm, +e.dataset.v); render(); },
+  nodue: () => ACT.goPick({ title: 'Открытые задачи без срока', ids: acc().filter((t) => !closed(t) && !t.deadline && byDes(t)).map((t) => t.id) }),
   cell: (e) => ACT.goPick(PICKS[e.dataset.i]),
   goPick: (p) => { Object.assign(UI, { q: '', fd: '', ft: '', fp: '', quick: '', pick: p, view: 'list', screen: 'tasks' }); mark('tasks'); render(); scrollTo(0, 0); },
   report: (e) => setField(byId(e.dataset.id), 'report', e.dataset.v),
-  noplan: (e) => { const t = byId(e.dataset.id); commit(() => { log(t, `Осталась идеей${t.deadline ? `, срок ${dm(t.deadline)} убран` : ''}`); if (t.deadline) t.origDeadline = t.origDeadline || t.deadline; t.deadline = ''; t.assigned = ''; }, 'Срок убран, идея в бэклоге'); },
-  fixdone: (e) => { const t = byId(e.dataset.id); if (t.designer === S.me && !isLead()) return toast('Свою работу принимает другой человек'); commit(() => { t.status = 'Сделано'; log(t, `Принята ${dm(t.accepted)}, статус исправлен`); }, 'Работа отмечена принятой'); },
-  nodate: (e) => { const t = byId(e.dataset.id); commit(() => { t.accepted = ''; log(t, 'Дата приёмки убрана: работа ещё не принята'); }, 'Дата убрана'); },
   rmlist: (e) => { const { k, v } = e.dataset; commit(() => { S.lists[k] = S.lists[k].filter((x) => x !== v); }, `Удалено: ${v}`); },
 });
 document.addEventListener('click', (ev) => { const a = ev.target.closest('#nav a'); if (a && UI.more && a.getAttribute('href') === location.hash) { UI.more = false; render(); } });
 
 /* Общие данные: CRM внутри Google Таблицы. В файле-прототипе этот код спит (CLOUD = false). */
-const FIELDS = ['title', 'designer', 'status', 'priority', 'deadline', 'role', 'project', 'type', 'subtype', 'size', 'planMonth', 'mockupsPlan', 'mockups', 'author', 'acceptor', 'created', 'assigned', 'started', 'submitted', 'resubmitted', 'accepted', 'origDeadline', 'rounds', 'reason', 'link', 'figma', 'brief', 'criterion', 'report'];
-const LISTK = ['types', 'subtypes', 'designers', 'people', 'reasons'], GOALK = ['mockups', 'projects', 'tasks', 'note'];
+const FIELDS = ['title', 'designer', 'status', 'priority', 'deadline', 'role', 'project', 'type', 'subtype', 'size', 'mockups', 'author', 'acceptor', 'created', 'assigned', 'started', 'submitted', 'resubmitted', 'accepted', 'origDeadline', 'rounds', 'link', 'figma', 'brief', 'report'];
+const LISTK = ['types', 'subtypes', 'designers', 'people'], IDEAK = ['title', 'text'];
 const clone = (o) => JSON.parse(JSON.stringify(o));
-const coreOf = (s) => clone({ tasks: s.tasks, lists: s.lists, plan: s.plan, photos: s.photos.map(({ id, title, tags, task }) => ({ id, title, tags, task })) });
+const coreOf = (s) => clone({ tasks: s.tasks, ideas: s.ideas, lists: s.lists, photos: s.photos.map(({ id, title, tags, task }) => ({ id, title, tags, task })) });
 const eqv = (a, b) => (a ?? '') === (b ?? '');
 
 // что изменилось между двумя состояниями: только отдельные поля, чтобы не затереть чужую работу
 function diff(a, b) {
-  const A = new Map(a.tasks.map((t) => [t.id, t])), B = new Set(b.tasks.map((t) => t.id)), o = { tasks: [], log: [], lists: [], plan: [], photos: [] };
+  const A = new Map(a.tasks.map((t) => [t.id, t])), B = new Set(b.tasks.map((t) => t.id)), o = { tasks: [], ideas: [], log: [], lists: [], photos: [] };
   for (const t of b.tasks) {
     const x = A.get(t.id), set = {}, was = {};
-    if (!x) { const n = {}; FIELDS.forEach((k) => { if (!eqv(t[k], '')) n[k] = t[k]; }); o.tasks.push({ id: t.id, new: n }); } else {
+    if (!x) { const n = {}; FIELDS.forEach((k) => { if (!eqv(t[k], '')) n[k] = t[k]; }); o.tasks.push({ id: t.id, new: n, ...(t.idea && { idea: t.idea }) }); } else {
       FIELDS.forEach((k) => { if (!eqv(t[k], x[k])) { set[k] = t[k] ?? ''; was[k] = x[k] ?? ''; } });
       if (Object.keys(set).length) o.tasks.push({ id: t.id, set, was });
     }
@@ -1420,26 +1450,30 @@ function diff(a, b) {
   for (const t of a.tasks) if (!B.has(t.id)) o.tasks.push({ id: t.id, del: true, title: t.title });
   for (const k of LISTK) { b.lists[k].filter((v) => !a.lists[k].includes(v)).forEach((v) => o.lists.push({ k, add: v })); a.lists[k].filter((v) => !b.lists[k].includes(v)).forEach((v) => o.lists.push({ k, del: v })); }
   if (a.lists.limit !== b.lists.limit) o.lists.push({ limit: b.lists.limit });
-  for (const m of new Set([...Object.keys(a.plan), ...Object.keys(b.plan)])) GOALK.forEach((k) => { const v = b.plan[m]?.[k]; if (!eqv(v, a.plan[m]?.[k])) o.plan.push({ m, k, v: v ?? '' }); });
+  for (const i of b.ideas) {
+    const x = a.ideas.find((y) => y.id === i.id); if (!x) { o.ideas.push({ id: i.id, new: { title: i.title, text: i.text, author: i.author, d: i.d } }); continue; }
+    const set = {}, was = {}; IDEAK.forEach((k) => { if (!eqv(i[k], x[k])) { set[k] = i[k] ?? ''; was[k] = x[k] ?? ''; } }); if (Object.keys(set).length) o.ideas.push({ id: i.id, set, was });
+  }
+  for (const i of a.ideas) if (!b.ideas.some((y) => y.id === i.id)) o.ideas.push({ id: i.id, del: true });
   const P = new Map(a.photos.map((p) => [p.id, p]));
   for (const p of b.photos) { const x = P.get(p.id); if (x && (x.title !== p.title || x.task !== p.task || x.tags.join() !== p.tags.join())) o.photos.push({ id: p.id, title: p.title, tags: p.tags, task: p.task }); }
   return o;
 }
-const opsN = (o) => o.tasks.length + o.log.length + o.lists.length + o.plan.length + o.photos.length;
+const opsN = (o) => o.tasks.length + o.ideas.length + o.log.length + o.lists.length + o.photos.length;
 // те же изменения поверх другого состояния
 function patch(s, o) {
   for (const x of o.tasks) {
     const t = s.tasks.find((y) => y.id === x.id);
-    if (x.new) { if (!t) s.tasks.push({ ...blank({}), ...Object.fromEntries(FIELDS.map((k) => [k, NUMS.includes(k) ? null : ''])), id: x.id, log: [], ...x.new }); } else if (x.del) s.tasks = s.tasks.filter((y) => y.id !== x.id);
+    if (x.new) { if (!t) s.tasks.push({ ...blank({}), ...Object.fromEntries(FIELDS.map((k) => [k, NUMS.includes(k) ? null : ''])), id: x.id, log: [], ...x.new, ...(x.idea && { idea: x.idea }) }); } else if (x.del) s.tasks = s.tasks.filter((y) => y.id !== x.id);
     else if (t) Object.assign(t, Object.fromEntries(Object.entries(x.set).map(([k, v]) => [k, NUMS.includes(k) && v === '' ? null : v])));
   }
   for (const l of o.log) s.tasks.find((y) => y.id === l.id)?.log.push({ d: today(), who: S.real || S.me, text: l.text });
   for (const l of o.lists) { if (l.limit) s.lists.limit = l.limit; else if (l.add) { if (!s.lists[l.k].includes(l.add)) s.lists[l.k].push(l.add); } else s.lists[l.k] = s.lists[l.k].filter((v) => v !== l.del); }
-  for (const g of o.plan) s.plan[g.m] = { mockups: null, projects: null, tasks: null, note: '', ...s.plan[g.m], [g.k]: g.v === '' && g.k !== 'note' ? null : g.v };
+  for (const x of o.ideas) { const i = s.ideas.find((y) => y.id === x.id); if (x.new) { if (!i) s.ideas.push({ id: x.id, ...x.new }); } else if (x.del) s.ideas = s.ideas.filter((y) => y.id !== x.id); else if (i) Object.assign(i, x.set); }
   for (const p of o.photos) Object.assign(s.photos.find((y) => y.id === p.id) || {}, { title: p.title, tags: p.tags, task: p.task });
 }
 function rename(s, ids) {
-  for (const [a, b] of Object.entries(ids)) { if (a === b) continue; s.tasks.forEach((t) => { if (t.id === a) t.id = b; if (t.project === a) t.project = b; }); s.photos.forEach((p) => { if (p.task === a) p.task = b; }); }
+  for (const [a, b] of Object.entries(ids)) { if (a === b) continue; s.tasks.forEach((t) => { if (t.id === a) t.id = b; if (t.project === a) t.project = b; }); s.ideas.forEach((i) => { if (i.id === a) i.id = b; }); s.photos.forEach((p) => { if (p.task === a) p.task = b; }); }
 }
 
 /* ---------- связь с таблицей ---------- */
@@ -1448,12 +1482,13 @@ let M = null, U = null, busy = false, req = null, stale = false, seenAt = 0, WAR
 const metaOf = (list, meta) => { const m = new Map(meta.map((p) => [p.id, p])); return list.map((p) => ({ title: p.file.replace(/\.[^.]+$/, ''), tags: [], task: '', w: 4, h: 3, full: '', ...p, ...m.get(p.id) })); };
 // прежний код таблицы про Figma не знает: тогда поле закрыто, иначе запись ходила бы по кругу
 let FIG = false;
-const stateOf = (c) => { WARN = c.warn; FIG = c.tasks.some((t) => 'figma' in t); return { tasks: clone(c.tasks).map((t) => ({ figma: '', ...t })), lists: clone(c.lists), plan: clone(c.plan), photos: metaOf(FILES, c.photos) }; };
+const stateOf = (c) => { WARN = c.warn; FIG = c.tasks.some((t) => 'figma' in t); return { tasks: clone(c.tasks).map(tidy), ideas: clone(c.ideas || []), lists: clone(c.lists), photos: metaOf(FILES, c.photos) }; };
 let META = [];
 const store = (k, v) => { try { if (v === undefined) return localStorage.getItem('crm-' + k); localStorage.setItem('crm-' + k, v); } catch { /* браузер не даёт хранить: не страшно */ } return ''; };
 function loadCloud() {
-  const c = BOOT.core; META = c.photos; M = coreOf(stateOf(c)); seenAt = Date.now();
-  S = { ...stateOf(c), me: BOOT.me, real: BOOT.me, theme: store('theme') || 'dark', period: { from: addM(nowM(), -3), to: addM(nowM(), 2), month: nowM() } };
+  const c = BOOT.core; if (!c.ideas) throw new Error('Страница CRM уже новая, а код в таблице прежний. Откройте в таблице «Расширения», Apps Script, вставьте в Код.gs новый код и выпустите новую версию.');
+  META = c.photos; M = coreOf(stateOf(c)); seenAt = Date.now();
+  S = { ...stateOf(c), me: BOOT.me, real: BOOT.me, theme: store('theme') || 'dark' };
   sync();
 }
 function status(text, kind = '') { const e = $('#sync'); if (e) { e.textContent = text; e.dataset.kind = kind; } }
@@ -1465,7 +1500,7 @@ function rebase(base, c) {
   const next = stateOf(c); M = coreOf(next); patch(next, mine);
   const old = new Map(S.tasks.map((t) => [t.id, t]));
   S.tasks = next.tasks.map((t) => (old.has(t.id) ? Object.assign(old.get(t.id), t) : t)); // те же объекты: их держат открытые формы
-  S.lists = next.lists; S.plan = next.plan; S.photos = next.photos; seenAt = Date.now();
+  S.ideas = next.ideas; S.lists = next.lists; S.photos = next.photos; seenAt = Date.now();
   if (JSON.stringify(coreOf(S)) !== before) softRender();
 }
 const wait = (ms) => new Promise((r) => { setTimeout(r, ms); });
@@ -1480,6 +1515,7 @@ async function push() {
   if (err) { status('Не сохранено', 'bad'); toast(`Не сохранилось: ${errText(err)}`, false, 'retry'); return; }
   req = null; for (const s of [sent, S, U?.before, U?.after]) if (s) rename(s, r.ids);
   if (r.ids[UI.open]) UI.open = r.ids[UI.open];
+  for (const [a, b] of Object.entries(r.ids)) if (UI.pj[a]) UI.pj[b] = 1;
   if (UI.pick) UI.pick.ids = UI.pick.ids.map((i) => r.ids[i] || i);
   rebase(sent, r.core); status('Сохранено'); if (byId(UI.open)) peek(byId(UI.open));
   if (r.errors.length) toast([...new Set(r.errors.map((e) => (e.id ? `${e.id}: ` : '') + e.msg))].slice(0, 2).join(' '));
@@ -1533,7 +1569,7 @@ function shelfNote() {
 // новый список файлов; правки фото, которые ещё не ушли в таблицу, остаются
 function setFiles(files) {
   const photos = diff(M, coreOf(S)).photos; FILES = files; S.photos = metaOf(FILES, META); M.photos = coreOf(S).photos;
-  patch(S, { tasks: [], log: [], lists: [], plan: [], photos }); softRender();
+  patch(S, { tasks: [], ideas: [], log: [], lists: [], photos }); softRender();
 }
 // только что загруженного файла может не быть в списке, который запросили раньше
 const young = (p) => p.fresh && Date.now() - p.fresh < 6e4;
@@ -1544,7 +1580,7 @@ function remake(list, now, d) {
 }
 // файлы без превью: документы, архивы, исходники
 const docsOf = (t) => { const d = dirOf(t); return d ? DOCS.filter((x) => { const own = META.find((p) => p.id === x.id)?.task; return own ? own === t.id : x.in.includes(d); }) : []; };
-const docList = (t) => { const L = docsOf(t), all = UI.allPics === t.id || L.length < 10; return L.length ? `<ul class="uplist">${(all ? L : L.slice(0, 8)).map((x) => `<li><a class="link" href="https://drive.google.com/open?id=${esc(x.id)}" target="_blank" rel="noopener">${esc(x.file)}</a>${x.sub ? `<small>${esc(x.sub)}</small>` : ''}</li>`).join('')}</ul>${all ? '' : `<button class="more" data-act="allpics" data-id="${esc(t.id)}">Показать ещё ${L.length - 8} ${plural(L.length - 8, 'файл', 'файла', 'файлов')}</button>`}` : ''; };
+const docList = (t, ref, key) => { const L = docsOf(t).filter((x) => isRef(x) === ref), all = UI.allPics === key || L.length < 10; return L.length ? `<ul class="uplist">${(all ? L : L.slice(0, 8)).map((x) => `<li><a class="link" href="https://drive.google.com/open?id=${esc(x.id)}" target="_blank" rel="noopener">${esc(x.file)}</a>${x.sub && x.sub !== REFS ? `<small>${esc(x.sub)}</small>` : ''}</li>`).join('')}</ul>${all ? '' : `<button class="more" data-act="allpics" data-id="${esc(key)}">Показать ещё ${L.length - 8} ${plural(L.length - 8, 'файл', 'файла', 'файлов')}</button>`}` : ''; };
 // открыли карточку: папка могла пополниться, перечитываем только её и не чаще раза в две минуты
 async function peek(t) {
   const d = dirOf(t); if (!d || ready !== 'ok' || Date.now() - (peeked[d] || 0) < 12e4) return;
@@ -1569,7 +1605,7 @@ const MAX_FILE = 25 * 1048576, TOO_BIG = 'Больше 25 МБ. Положите
 const upBox = (t) => { const mine = UP.filter((u) => u.t === t), wait = mine.filter((u) => !u.bad && !u.go), fail = mine.filter((u) => u.bad), again = fail.filter((u) => !u.stop).length, L = [...mine.filter((u) => u.go), ...(wait.length > 3 ? [] : wait), ...fail.slice(0, 5)]; return mine.length ? `<ul class="uplist" role="status">${L.map((u) => `<li><span>${esc(u.f.name)}</span><small>${u.bad ? mb(u.f.size) : u.go ? 'загружаем…' : 'ждёт очереди'}</small>${u.bad ? `${u.stop ? '' : `<button class="link" data-act="upagain" data-v="${u.uid}">Повторить</button>`}<button class="link" data-act="upskip" data-v="${u.uid}">Убрать</button><small class="alert">${esc(u.bad)}</small>` : ''}</li>`).join('')}${wait.length > 3 ? `<li><small>Ждут очереди: ${wait.length}</small></li>` : ''}${fail.length > 1 ? `<li><small class="alert">Не загрузилось: ${fail.length}</small>${again ? '<button class="link" data-act="upagain" data-v="all">Повторить все</button>' : ''}<button class="link" data-act="upskip" data-v="all">Убрать все</button></li>` : ''}</ul>` : ''; };
 function showUp() { const t = UI.open && byId(UI.open), b = $('#upbox'), n = UP.filter((u) => !u.bad).length; if (t && b) b.innerHTML = upBox(t); if (n) status(`Загружаем файлы: ${n}`); }
 function sendCloud(t, files) {
-  for (const { f, dir } of files) UP.push({ t, f, dir, uid: Date.now().toString(36) + Math.random().toString(36).slice(2, 10), bad: f.size > MAX_FILE ? TOO_BIG : '', stop: f.size > MAX_FILE });
+  for (const { f, dir } of files) UP.push({ t, f, dir, ref: dir === REFS || dir.startsWith(REFS + '/'), uid: Date.now().toString(36) + Math.random().toString(36).slice(2, 10), bad: f.size > MAX_FILE ? TOO_BIG : '', stop: f.size > MAX_FILE });
   const big = files.filter((x) => x.f.size > MAX_FILE).length; showUp(); if (big && UI.open !== t.id) toast(`Не загрузятся ${big} из ${files.length}: файлы больше 25 МБ`); pump();
 }
 const read64 = (f) => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1] || ''); r.onerror = () => no(new Error('Файл не читается. Возможно, его переместили или он открыт в другой программе.')); r.readAsDataURL(f); });
@@ -1583,7 +1619,7 @@ async function pump() {
       if (!S.tasks.includes(u.t)) throw new Error('Задачи уже нет.');
       const [data, small] = await Promise.all([read64(u.f), smallPic(u.f)]), q = { task: u.t.id, name: u.f.name, type: u.f.type, path: u.dir, uid: u.uid, data }; let r;
       try { r = await rpc('upload', q); } catch (e) { if ('auth' in e) throw e; await wait(2000); r = await rpc('upload', q); } // связь оборвалась: тот же файл второй раз не ляжет
-      UP.splice(UP.indexOf(u), 1); took(u.t, r, small); done.set(u.t, (done.get(u.t) || 0) + 1);
+      UP.splice(UP.indexOf(u), 1); took(u.t, r, small, u.ref); done.set(u.t, (done.get(u.t) || 0) + 1);
     } catch (e) { u.go = false; u.bad = /Неизвестный запрос/.test(errText(e)) ? 'Загрузка заработает, когда в таблице обновят Код.gs.' : errText(e); fail = u; }
     showUp();
   } };
@@ -1592,9 +1628,9 @@ async function pump() {
   if (n) { save(); render(); } else status('Сохранено');
   if (fail) toast(`Не загрузилось: ${fail.f.name}. ${fail.bad}`); else if (n) toast(`Загружено файлов: ${n}`);
 }
-function took(t, r, small) {
+function took(t, r, small, ref) {
   const m = M.tasks.find((x) => x.id === t.id); if (r.link) { t.link = r.link; if (m) m.link = r.link; }
-  const d = dirOf(t), id = r.file.id; listed[d] = true; peeked[d] = Date.now(); META = [...META.filter((p) => p.id !== id), r.meta]; if (small) IMG[id] = small; r.file.fresh = Date.now();
+  const d = dirOf(t), id = r.file.id; listed[d] = true; peeked[d] = Date.now(); META = [...META.filter((p) => p.id !== id), r.meta]; if (small) IMG[id] = small; r.file.fresh = Date.now(); if (ref) r.file.ref = true;
   if (r.pic) setFiles([r.file, ...FILES.filter((p) => p.id !== id)]); else { DOCS = [r.file, ...DOCS.filter((p) => p.id !== id)]; softRender(); }
 }
 
@@ -1604,7 +1640,7 @@ if (CLOUD) {
   ACT.upskip = (e) => { picked(e).forEach((u) => UP.splice(UP.indexOf(u), 1)); showUp(); };
   ACT.undo = () => {
     if (!U) return; const ops = diff(U.after, U.before); U = null; ops.log = [];
-    patch(S, ops); ops.tasks.filter((o) => o.set).forEach((o) => { const t = byId(o.id); if (t) log(t, 'Последнее изменение отменено'); });
+    patch(S, ops); ops.tasks.filter((o) => o.set).forEach((o) => { const t = byId(o.id); if (t) log(t, UNDONE); });
     save(); render(); if ($('#light').open) lightbox(); toast('Отменено');
   };
   ACT.retry = () => push();
@@ -1638,7 +1674,7 @@ if (CLOUD) { status('Сохранено'); loadPhotos(); try { google.script.url
 
   const send = (body) => (API ? fetch(API, { method: 'POST', credentials: 'omit', body }).then((r) => r.text()) : new Promise((ok, no) => { google.script.run.withSuccessHandler(ok).withFailureHandler(no).api(body); }));
   async function ask(fn, args) {
-    const text = await send(JSON.stringify({ fn, args, session })); let r;
+    const text = await send(JSON.stringify({ v: 2, fn, args, session })); let r;
     try { r = JSON.parse(text); } catch { throw new Error('Google ответил не так, как ожидалось. Попробуйте ещё раз.'); }
     if (r.error) throw Object.assign(new Error(r.error), { auth: r.auth }); return r.ok;
   }
